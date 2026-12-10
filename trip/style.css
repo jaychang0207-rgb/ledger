@@ -1,0 +1,133 @@
+/* VOICE everyday: a family travel companion, warm and clear, used on phones on the go
+   IDEA a Japanese railway station nameplate (駅名標) and a printed rail ticket: each day is a station on the route
+   PICTURE vermilion header with a snow-capped Fuji and the trip's route line of nine day-stations; the day timeline is the main content
+   COLOUR snow white ground, sumi ink, shu vermilion #d63a26 leading, ai indigo #24508a support, pine green for done
+   TYPE Noto Serif TC 900 for titles and big hanging times, Noto Sans TC for text
+   LAYOUT one app column up to 760px; header band, station plate, timeline; tab bar fixed at bottom; same on phone */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#121316);--card:light-dark(#fff,#1c1e23);--ink:light-dark(#1d1b19,#ecebe7);--mute:light-dark(#6b6660,#a19d96);--line:light-dark(#e5e1d9,#2e3138);--shu:#d63a26;--shu2:light-dark(#b02c1b,#ff7a63);--ai:light-dark(#24508a,#8ab4ee);--pine:light-dark(#2d7a4f,#6fcf97);--soft:light-dark(#fbeae6,#2a1b19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+.serif{font-family:"Noto Serif TC","Songti TC",serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{background:var(--shu);color:#fff;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top,0px)}
+header svg.fuji{position:absolute;right:-20px;bottom:0;width:min(62%,420px);height:100%}
+.hd{position:relative;padding-top:22px;padding-bottom:18px}
+.hd h1{font:900 clamp(30px,6vw,44px)/1.05 "Noto Serif TC","Songti TC",serif;margin:0;letter-spacing:-.02em;text-wrap:balance}
+.hd p{margin:6px 0 0;font-size:15px;opacity:.92}
+.cd{display:flex;align-items:baseline;gap:8px;margin-top:14px}
+.cd b{font:900 clamp(40px,9vw,60px)/1 "Noto Serif TC","Songti TC",serif}
+.route{position:relative;display:flex;justify-content:space-between;margin:18px 0 0;padding:0 4px 4px}
+.route::before{content:"";position:absolute;left:14px;right:14px;top:13px;height:4px;background:#fff;border-radius:2px;opacity:.85}
+.route button{position:relative;border:0;background:none;color:#fff;display:grid;justify-items:center;gap:2px;cursor:pointer;padding:0;min-width:28px;min-height:44px;font-size:13px}
+.route i{width:22px;height:22px;border-radius:50%;background:var(--shu);border:4px solid #fff;margin-top:2px}
+.route .on i{background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.35)}
+.route .on{font-weight:700}
+.sync{font-size:13px;opacity:.9;margin-top:8px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs a{flex:1;max-width:152px;text-align:center;padding:9px 0 8px;color:var(--mute);text-decoration:none;font-size:13px;display:grid;justify-items:center;gap:2px;min-height:56px}
+nav.tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a.on{color:var(--shu2);font-weight:700}
+section.view{display:none;padding:18px 0 30px}
+section.view.on{display:block}
+h2{font:900 26px/1.15 "Noto Serif TC","Songti TC",serif;margin:8px 0 12px;letter-spacing:-.01em}
+h3{font-size:17px;margin:22px 0 8px}
+.plate{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:-2px}
+.plate .nm{text-align:center;padding:14px 12px 8px}
+.plate .nm b{display:block;font:900 clamp(28px,6vw,38px)/1.1 "Noto Serif TC","Songti TC",serif}
+.plate .nm span{color:var(--mute);font-size:15px}
+.plate .bar{height:10px;background:var(--shu);position:relative}
+.plate .bar::after{content:"";position:absolute;left:50%;top:-4px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--card);border:4px solid var(--shu)}
+.plate .pn{display:flex;justify-content:space-between}
+.plate .pn button{border:0;background:none;padding:10px 14px;min-height:44px;cursor:pointer;color:var(--ink);font-size:15px}
+.plate .pn button:disabled{opacity:.3;cursor:default}
+.tl{list-style:none;margin:16px 0 0;padding:0}
+.tl li{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tl .t{font:900 22px/1.1 "Noto Serif TC","Songti TC",serif;white-space:nowrap;text-align:right;padding-top:2px}
+.tl .t small{display:block;font:500 12px "Noto Sans TC",sans-serif;color:var(--mute);margin-top:4px}
+.ev{display:grid;gap:3px;cursor:pointer;border:0;background:none;text-align:left;padding:0}
+.ev b{font-size:17px;line-height:1.35}
+.ev .pl{color:var(--mute);font-size:14px}
+.ev .nt{font-size:14px;white-space:pre-line}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;margin-right:6px;vertical-align:2px;font-weight:500}
+.k-交通{background:color-mix(in srgb,var(--ai) 15%,transparent);color:var(--ai)}
+.k-景點{background:var(--soft);color:var(--shu2)}
+.k-餐廳{background:color-mix(in srgb,#c98a00 18%,transparent);color:light-dark(#8a5d00,#f2c14e)}
+.k-住宿{background:color-mix(in srgb,var(--pine) 15%,transparent);color:var(--pine)}
+.k-購物,.k-其他{background:color-mix(in srgb,var(--mute) 15%,transparent);color:var(--mute)}
+.lnk{font-size:14px;color:var(--ai)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:500}
+.btn.pri{background:var(--shu);border-color:var(--shu);color:#fff}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+.add{width:100%;margin-top:14px;border-style:dashed;color:var(--shu2)}
+.empty{color:var(--mute);text-align:center;padding:28px 0}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;text-align:left;display:block;width:100%}
+.card b{display:block;font-size:16px}
+.card p{margin:6px 0 0;white-space:pre-line;font-size:15px}
+.ticket{border-left:6px solid var(--shu)}
+.sec-hotel .ticket{border-left-color:var(--pine)}
+.sec-doc .ticket{border-left-color:var(--ai)}
+.emer{background:var(--soft);border:0}
+.emer .num{font:900 28px/1.2 "Noto Serif TC","Songti TC",serif;color:var(--shu2)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sum small{display:block;color:var(--mute);font-size:13px}
+.sum b{font:900 clamp(22px,5vw,28px)/1.2 "Noto Serif TC","Songti TC",serif;white-space:nowrap}
+.bars{display:grid;gap:8px}
+.br{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.br .tr{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.br .tr i{display:block;height:100%;background:var(--shu);border-radius:7px}
+.br span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.rows li small{color:var(--mute);font-size:13px}
+.rows .amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rows .amt small{display:block}
+.settle{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 16px}
+.settle div{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.settle div:last-child{border:0}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;min-height:40px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);min-height:48px}
+.chk label{flex:1;display:flex;align-items:center;gap:12px;cursor:pointer;padding:8px 0}
+.chk input{width:22px;height:22px;accent-color:var(--pine);flex:none}
+.chk .done span{text-decoration:line-through;color:var(--mute)}
+.chk small{color:var(--mute);font-size:13px}
+.chk .x{border:0;background:none;color:var(--mute);cursor:pointer;min-width:44px;min-height:44px;font-size:20px}
+.qa{display:flex;gap:8px;margin-top:12px}
+.qa input{flex:1}
+input,select,textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0 12px}
+.prog i{display:block;height:100%;background:var(--pine)}
+.conv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
+.conv label{font-size:14px;color:var(--mute)}
+.conv .res{grid-column:1/-1;font:900 clamp(28px,7vw,40px)/1.1 "Noto Serif TC","Songti TC",serif;white-space:nowrap}
+.phr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.phr button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;display:grid;gap:2px}
+.phr .jp{font-size:19px;font-weight:700}
+.phr .ro{font-size:13px;color:var(--mute)}
+.tips{padding-left:1.2em;margin:0}
+.tips li{margin:6px 0}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));background:var(--card);color:var(--ink);max-height:calc(100% - 40px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:18px;display:grid;gap:12px}
+dialog h3{margin:0}
+dialog label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.acts .del{margin-right:auto;color:var(--shu2)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){.hd{padding-top:16px}.sum div{padding:10px}.sum b{font-size:20px}.route button{font-size:12px}.route button span{display:none}.route button.on span,.route button:first-child span,.route button:last-child span{display:block}}
+.banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:14px;font-size:15px}
+.banner span{flex:1 1 14em}
+.bk{display:flex;flex-wrap:wrap;gap:8px}
+.bk label.btn{display:inline-flex;align-items:center}
+[hidden]{display:none!important}

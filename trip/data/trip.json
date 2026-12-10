@@ -1,0 +1,501 @@
+{
+ "rev": 1,
+ "updated": "2026-12-10",
+ "meta": {
+  "rate": 0.21,
+  "members": [
+   "爸爸",
+   "媽媽",
+   "我",
+   "妹妹"
+  ],
+  "cities": [
+   "東京",
+   "東京",
+   "東京",
+   "東京",
+   "箱根",
+   "箱根 → 東京",
+   "東京",
+   "東京",
+   "回台灣"
+  ]
+ },
+ "events": [
+  {
+   "id": "e0",
+   "day": 0,
+   "time": "09:10",
+   "title": "桃園機場 T2 出發",
+   "place": "桃園國際機場",
+   "kind": "交通",
+   "note": "提早 2.5 小時到機場報到",
+   "link": ""
+  },
+  {
+   "id": "e1",
+   "day": 0,
+   "time": "13:40",
+   "title": "抵達成田機場",
+   "place": "成田國際機場 第1航廈",
+   "kind": "交通",
+   "note": "入境出示 Visit Japan Web QR code",
+   "link": ""
+  },
+  {
+   "id": "e2",
+   "day": 0,
+   "time": "15:00",
+   "title": "京成 Skyliner 往上野",
+   "place": "京成上野站",
+   "kind": "交通",
+   "note": "約 45 分鐘",
+   "link": ""
+  },
+  {
+   "id": "e3",
+   "day": 0,
+   "time": "16:30",
+   "title": "飯店 Check-in",
+   "place": "上野站附近",
+   "kind": "住宿",
+   "note": "",
+   "link": ""
+  },
+  {
+   "id": "e4",
+   "day": 0,
+   "time": "18:30",
+   "title": "阿美橫町吃晚餐、逛街",
+   "place": "阿美橫町",
+   "kind": "餐廳",
+   "note": "",
+   "link": ""
+  },
+  {
+   "id": "e5",
+   "day": 1,
+   "time": "09:00",
+   "title": "淺草寺・仲見世通",
+   "place": "淺草寺",
+   "kind": "景點",
+   "note": "雷門拍照趁早人少",
+   "link": ""
+  },
+  {
+   "id": "e6",
+   "day": 1,
+   "time": "12:00",
+   "title": "午餐：淺草壽喜燒",
+   "place": "淺草",
+   "kind": "餐廳",
+   "note": "",
+   "link": ""
+  },
+  {
+   "id": "e7",
+   "day": 1,
+   "time": "14:00",
+   "title": "東京晴空塔",
+   "place": "東京晴空塔",
+   "kind": "景點",
+   "note": "下午加購天望回廊",
+   "link": ""
+  },
+  {
+   "id": "e8",
+   "day": 1,
+   "time": "18:30",
+   "title": "押上・晴空街道晚餐",
+   "place": "東京晴空街道",
+   "kind": "餐廳",
+   "note": "",
+   "link": ""
+  },
+  {
+   "id": "e9",
+   "day": 2,
+   "time": "09:30",
+   "title": "明治神宮",
+   "place": "明治神宮",
+   "kind": "景點",
+   "note": "",
+   "link": ""
+  },
+  {
+   "id": "e10",
+   "day": 2,
+   "time": "11:30",
+   "title": "原宿竹下通・表參道",
+   "place": "竹下通",
+   "kind": "購物",
+   "note": "",
+   "link": ""
+  },
+  {
+   "id": "e11",
+   "day": 2,
+   "time": "16:00",
+   "title": "SHIBUYA SKY 看夕陽",
+   "place": "SHIBUYA SKY",
+   "kind": "景點",
+   "note": "已預約 16:00 入場",
+   "link": ""
+  },
+  {
+   "id": "e12",
+   "day": 2,
+   "time": "18:30",
+   "title": "澀谷晚餐",
+   "place": "澀谷",
+   "kind": "餐廳",
+   "note": "",
+   "link": ""
+  },
+  {
+   "id": "e13",
+   "day": 3,
+   "time": "08:30",
+   "title": "築地場外市場早午餐",
+   "place": "築地場外市場",
+   "kind": "餐廳",
+   "note": "",
+   "link": ""
+  },
+  {
+   "id": "e14",
+   "day": 3,
+   "time": "11:00",
+   "title": "銀座逛街",
+   "place": "銀座",
+   "kind": "購物",
+   "note": "",
+   "link": ""
+  },
+  {
+   "id": "e15",
+   "day": 3,
+   "time": "15:00",
+   "title": "teamLab Planets",
+   "place": "teamLab Planets TOKYO",
+   "kind": "景點",
+   "note": "會赤腳走水池，穿好捲的褲子",
+   "link": ""
+  },
+  {
+   "id": "e16",
+   "day": 4,
+   "time": "10:00",
+   "title": "小田急浪漫特快往箱根湯本",
+   "place": "新宿站",
+   "kind": "交通",
+   "note": "帶箱根周遊券",
+   "link": ""
+  },
+  {
+   "id": "e17",
+   "day": 4,
+   "time": "12:00",
+   "title": "箱根湯本午餐",
+   "place": "箱根湯本",
+   "kind": "餐廳",
+   "note": "",
+   "link": ""
+  },
+  {
+   "id": "e18",
+   "day": 4,
+   "time": "14:00",
+   "title": "溫泉旅館 Check-in",
+   "place": "箱根",
+   "kind": "住宿",
+   "note": "含晚餐與早餐，泡湯",
+   "link": ""
+  },
+  {
+   "id": "e19",
+   "day": 5,
+   "time": "09:30",
+   "title": "箱根登山電車・空中纜車",
+   "place": "大涌谷",
+   "kind": "景點",
+   "note": "吃黑玉子",
+   "link": ""
+  },
+  {
+   "id": "e20",
+   "day": 5,
+   "time": "13:00",
+   "title": "箱根海賊船",
+   "place": "桃源台港",
+   "kind": "景點",
+   "note": "天氣好看得到富士山",
+   "link": ""
+  },
+  {
+   "id": "e21",
+   "day": 5,
+   "time": "16:30",
+   "title": "回新宿・Check-in",
+   "place": "新宿",
+   "kind": "住宿",
+   "note": "",
+   "link": ""
+  },
+  {
+   "id": "e22",
+   "day": 6,
+   "time": "08:30",
+   "title": "東京迪士尼海洋",
+   "place": "東京迪士尼海洋",
+   "kind": "景點",
+   "note": "門票已買，開園前到",
+   "link": ""
+  },
+  {
+   "id": "e23",
+   "day": 7,
+   "time": "10:00",
+   "title": "自由行動・購物",
+   "place": "新宿",
+   "kind": "購物",
+   "note": "藥妝、伴手禮最後採買",
+   "link": ""
+  },
+  {
+   "id": "e24",
+   "day": 7,
+   "time": "18:00",
+   "title": "燒肉晚餐",
+   "place": "新宿",
+   "kind": "餐廳",
+   "note": "",
+   "link": ""
+  },
+  {
+   "id": "e25",
+   "day": 8,
+   "time": "10:00",
+   "title": "退房，前往成田機場",
+   "place": "新宿站",
+   "kind": "交通",
+   "note": "Narita Express 約 80 分鐘",
+   "link": ""
+  },
+  {
+   "id": "e26",
+   "day": 8,
+   "time": "14:50",
+   "title": "成田機場出發",
+   "place": "成田國際機場 第1航廈",
+   "kind": "交通",
+   "note": "",
+   "link": ""
+  },
+  {
+   "id": "e27",
+   "day": 8,
+   "time": "18:05",
+   "title": "抵達桃園機場",
+   "place": "桃園國際機場",
+   "kind": "交通",
+   "note": "",
+   "link": ""
+  }
+ ],
+ "cards": [
+  {
+   "id": "c0",
+   "sec": "flight",
+   "title": "去程 1/25（一）",
+   "lines": "航空公司／班機：\n09:10 桃園 T2 → 13:40 成田 T1\n訂位代號：",
+   "link": ""
+  },
+  {
+   "id": "c1",
+   "sec": "flight",
+   "title": "回程 2/2（二）",
+   "lines": "航空公司／班機：\n14:50 成田 T1 → 18:05 桃園 T2\n訂位代號：",
+   "link": ""
+  },
+  {
+   "id": "c2",
+   "sec": "hotel",
+   "title": "上野・1/25–1/29（4 晚）",
+   "lines": "飯店名稱：\n地址：\n訂房編號：",
+   "link": ""
+  },
+  {
+   "id": "c3",
+   "sec": "hotel",
+   "title": "箱根溫泉旅館・1/29（1 晚）",
+   "lines": "旅館名稱：\n含一泊二食\n訂房編號：",
+   "link": ""
+  },
+  {
+   "id": "c4",
+   "sec": "hotel",
+   "title": "新宿・1/30–2/2（3 晚）",
+   "lines": "飯店名稱：\n地址：\n訂房編號：",
+   "link": ""
+  },
+  {
+   "id": "c5",
+   "sec": "ticket",
+   "title": "箱根周遊券",
+   "lines": "2 日券，新宿出發\n兌換地點：小田急新宿站",
+   "link": ""
+  },
+  {
+   "id": "c6",
+   "sec": "ticket",
+   "title": "SHIBUYA SKY・1/27 16:00",
+   "lines": "4 人\n預約編號：",
+   "link": ""
+  },
+  {
+   "id": "c7",
+   "sec": "doc",
+   "title": "護照",
+   "lines": "有效期限需超過回國日\n號碼與到期日：",
+   "link": ""
+  },
+  {
+   "id": "c8",
+   "sec": "doc",
+   "title": "旅遊平安險・不便險",
+   "lines": "保險公司：\n保單號碼：\n海外救援專線：",
+   "link": ""
+  }
+ ],
+ "checks": [
+  {
+   "id": "c0",
+   "list": "pack",
+   "group": "證件・錢",
+   "text": "護照",
+   "done": false,
+   "who": ""
+  },
+  {
+   "id": "c1",
+   "list": "pack",
+   "group": "證件・錢",
+   "text": "日圓現金",
+   "done": false,
+   "who": ""
+  },
+  {
+   "id": "c2",
+   "list": "pack",
+   "group": "證件・錢",
+   "text": "信用卡",
+   "done": false,
+   "who": ""
+  },
+  {
+   "id": "c3",
+   "list": "pack",
+   "group": "證件・錢",
+   "text": "網卡／eSIM",
+   "done": false,
+   "who": ""
+  },
+  {
+   "id": "c4",
+   "list": "pack",
+   "group": "3C・保暖",
+   "text": "充電器・行動電源",
+   "done": false,
+   "who": ""
+  },
+  {
+   "id": "c5",
+   "list": "pack",
+   "group": "3C・保暖",
+   "text": "手套・圍巾・毛帽",
+   "done": false,
+   "who": ""
+  },
+  {
+   "id": "c6",
+   "list": "pack",
+   "group": "衣物",
+   "text": "發熱衣",
+   "done": false,
+   "who": ""
+  },
+  {
+   "id": "c7",
+   "list": "pack",
+   "group": "衣物",
+   "text": "暖暖包",
+   "done": false,
+   "who": ""
+  },
+  {
+   "id": "c8",
+   "list": "pack",
+   "group": "藥品・保養",
+   "text": "常備藥",
+   "done": false,
+   "who": ""
+  },
+  {
+   "id": "c9",
+   "list": "pack",
+   "group": "藥品・保養",
+   "text": "保濕乳液・護唇膏",
+   "done": false,
+   "who": ""
+  },
+  {
+   "id": "c10",
+   "list": "buy",
+   "group": "藥妝",
+   "text": "合利他命",
+   "done": false,
+   "who": ""
+  },
+  {
+   "id": "c11",
+   "list": "buy",
+   "group": "藥妝",
+   "text": "面速力達母",
+   "done": false,
+   "who": ""
+  },
+  {
+   "id": "c12",
+   "list": "buy",
+   "group": "伴手禮",
+   "text": "東京香蕉",
+   "done": false,
+   "who": ""
+  },
+  {
+   "id": "c13",
+   "list": "buy",
+   "group": "伴手禮",
+   "text": "白色戀人",
+   "done": false,
+   "who": ""
+  },
+  {
+   "id": "c14",
+   "list": "buy",
+   "group": "伴手禮",
+   "text": "Royce 生巧克力",
+   "done": false,
+   "who": ""
+  },
+  {
+   "id": "c15",
+   "list": "buy",
+   "group": "藥妝",
+   "text": "兒童用感冒藥",
+   "done": false,
+   "who": ""
+  }
+ ]
+}

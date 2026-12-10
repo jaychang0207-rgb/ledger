@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>日本家族旅行</title>
+<meta name="description" content="2027/1/25–2/2 日本家族旅行：每日行程、機票住宿、旅費記帳分帳、行李與購物清單、日語與匯率小工具。">
+<meta name="theme-color" content="#d63a26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="日本旅行">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <svg class="fuji" viewBox="0 0 420 260" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+    <defs><linearGradient id="mt" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs>
+    <circle cx="330" cy="70" r="34" fill="#fff" opacity=".18"/>
+    <path d="M40 260 L190 96 Q210 80 230 96 L400 260Z" fill="url(#mt)"/>
+    <path d="M190 96 Q210 80 230 96 L262 132 L246 124 L236 140 L220 122 L204 140 L190 124 L172 136Z" fill="#fff" opacity=".9"/>
+    <path d="M210 88 L230 96 L262 132 L246 124 L236 140 L226 128Z" fill="#000" opacity=".08"/>
+    <path d="M-10 260 Q120 210 260 236 T430 228 V260Z" fill="#fff" opacity=".1"/>
+  </svg>
+  <div class="wrap hd">
+    <h1>日本家族旅行</h1>
+    <p>2027年1月25日（一）— 2月2日（二）・九天八夜</p>
+    <div class="cd" id="cd"></div>
+    <div class="route" id="route"></div>
+    <div class="sync" id="sync">讀取中…</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="update" class="banner" hidden><span>有新版本可以使用。</span><button class="btn" id="updateBtn" type="button">立即更新</button></div>
+  <div id="baseNew" class="banner" hidden><span>共用行程有更新，但這支手機改過行程。要換成最新版嗎？（記帳與清單不受影響）</span><button class="btn pri" id="baseApply" type="button">換成最新</button><button class="btn" id="baseKeep" type="button">保留我的</button></div>
+  <section class="view" id="v-plan">
+    <div class="plate">
+      <div class="nm"><b id="dayName"></b><span id="dayCity"></span></div>
+      <div class="bar"></div>
+      <div class="pn"><button id="prev" type="button"></button><button id="next" type="button"></button></div>
+    </div>
+    <ul class="tl" id="tl"></ul>
+    <button class="btn add" type="button" id="addEv">＋ 新增這天的行程</button>
+    <p class="note" id="sampleNote">已預先放入一份東京・箱根的範例行程，點任何一項就能修改或刪除。</p>
+  </section>
+
+  <section class="view" id="v-info">
+    <h2>旅行資訊</h2>
+    <div id="infoSecs"></div>
+    <h3>緊急聯絡</h3>
+    <div class="cards">
+      <div class="card emer"><b>警察</b><div class="num">110</div></div>
+      <div class="card emer"><b>救護車・消防</b><div class="num">119</div></div>
+      <div class="card emer"><b>日本觀光局 24 小時旅客熱線（中文可）</b><div class="num">050-3816-2787</div></div>
+      <div class="card emer"><b>台北駐日經濟文化代表處（東京）</b><div class="num">03-3280-7811</div></div>
+    </div>
+    <p class="note">出發前請再確認代表處緊急電話與保險公司海外救援專線，填進上方「證件・保險」卡片。</p>
+  </section>
+
+  <section class="view" id="v-money">
+    <h2>旅費記帳</h2>
+    <div class="sum" id="sum"></div>
+    <h3>各類花費</h3>
+    <div class="bars" id="bars"></div>
+    <h3>分帳結算</h3>
+    <div class="settle" id="settle"></div>
+    <h3>明細</h3>
+    <div class="seg" id="expFilter"></div>
+    <ul class="rows" id="exps"></ul>
+    <button class="btn add" type="button" id="addExp">＋ 記一筆</button>
+  </section>
+
+  <section class="view" id="v-list">
+    <h2>清單</h2>
+    <div class="seg" id="listSeg"></div>
+    <div class="prog"><i id="progBar"></i></div>
+    <div id="chkGroups"></div>
+    <form class="qa" id="qa"><input id="qaText" placeholder="新增項目，例如：暖暖包"><select id="qaGroup" style="width:8em"></select><button class="btn pri" type="submit">加入</button></form>
+  </section>
+
+  <section class="view" id="v-tools">
+    <h2>小工具</h2>
+    <div class="conv">
+      <label>日圓 JPY<input id="cvJ" type="number" inputmode="decimal" value="5000"></label>
+      <label>台幣 TWD<input id="cvT" type="number" inputmode="decimal"></label>
+      <div class="res" id="cvR"></div>
+      <label>匯率（1 日圓 = ? 台幣）<input id="rate" type="number" step="0.0001" inputmode="decimal"></label>
+      <label>同行家人（用逗號分隔）<input id="members"></label>
+    </div>
+    <p class="note">匯率為手動輸入，記帳換算也會用這個數字；出發前可依銀行牌告更新。</p>
+    <h3>常用日語（點一下複製）</h3>
+    <div class="phr" id="phr"></div>
+    <h3>一月底日本小提醒</h3>
+    <ul class="tips">
+      <li>東京一月底白天約 10°C、早晚接近 0°C；箱根山區更冷，可能下雪。洋蔥式穿法最實用。</li>
+      <li>日本電壓 100V、雙平腳插頭（A 型），台灣電器多半可直接使用。</li>
+      <li>同一天同一家店消費滿 5,000 日圓（未稅）可免稅，記得帶護照正本。</li>
+      <li>交通 IC 卡（Suica / PASMO）或手機錢包可搭車也可在超商付款。</li>
+      <li>入境前可先在 Visit Japan Web 填好入境與海關資料，抵達時出示 QR code。</li>
+    </ul>
+    <h3>資料與備份</h3>
+    <p class="note" style="margin-top:0">行程的共用版本放在 GitHub，大家打開都一樣；你在 App 裡的修改、記帳、打勾只存在這支手機。換手機或清除瀏覽資料前，請先備份。</p>
+    <div class="bk">
+      <button class="btn pri" id="backup" type="button">備份全部資料</button>
+      <label class="btn" for="restoreFile">從備份還原</label><input id="restoreFile" type="file" accept="application/json,.json" hidden>
+      <button class="btn" id="csv" type="button">匯出花費 CSV</button>
+      <button class="btn" id="resetBase" type="button">還原成共用行程</button>
+    </div>
+    <p class="note" id="lastBackup"></p>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>行程</a>
+  <a href="#info" data-v="info"><svg viewBox="0 0 24 24"><path d="M3 8h18v10H3zM7 8V6h10v2M3 13h18"/></svg>資訊</a>
+  <a href="#money" data-v="money"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 7l4 5 4-5M12 12v6M8.5 13h7M8.5 16h7"/></svg>記帳</a>
+  <a href="#list" data-v="list"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>清單</a>
+  <a href="#tools" data-v="tools"><svg viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c1 4 4 7 7 8M11 5c-1 4-4 7-7 8M13 21l4-10 4 10M14.5 17.5h5"/></svg>工具</a>
+</nav>
+
+<dialog id="dlg"><form id="dlgForm" method="dialog"><h3 id="dlgTitle"></h3><div id="dlgBody" style="display:grid;gap:12px"></div><div class="acts"><button class="btn del" type="button" id="dlgDel">刪除</button><button class="btn" type="button" id="dlgCancel">取消</button><button class="btn pri" type="submit">儲存</button></div></form></dialog>
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
