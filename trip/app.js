@@ -44,11 +44,11 @@ function renderHead(){
 function renderPlan(){
   const d=DAYS[cur];
   $('dayName').textContent=`第 ${cur+1} 天・${d.m}月${d.d}日（${d.w}）`;
-  $('dayCity').textContent=(st.meta.cities||[])[cur]||'';
+  $('dayCity').textContent=[(st.meta.cities||[])[cur],(st.meta.titles||[])[cur]].filter(Boolean).join('・');
   $('prev').textContent=cur>0?'← '+dayLabel(DAYS[cur-1]):'';$('prev').disabled=cur===0;
   $('next').textContent=cur<8?dayLabel(DAYS[cur+1])+' →':'';$('next').disabled=cur===8;
-  const ev=arr('events').filter(e=>e.day===cur).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
-  $('tl').innerHTML=ev.length?ev.map(e=>`<li><div class="t">${esc(e.time)||'—'}</div><div><button class="ev" type="button" data-id="${esc(e.id)}"><b><span class="tag k-${esc(e.kind)}">${esc(e.kind)}</span>${esc(e.title)}</b>${e.place?`<span class="pl">${esc(e.place)}</span>`:''}${e.note?`<span class="nt">${esc(e.note)}</span>`:''}</button><div>${e.place?`<a class="lnk" href="${esc(mapUrl(e.place))}" target="_blank" rel="noopener">地圖導航</a>`:''}${safeUrl(e.link)?` ・ <a class="lnk" href="${esc(e.link)}" target="_blank" rel="noopener">相關連結</a>`:''}</div></div></li>`).join(''):`<li style="display:block" class="empty">這天還沒有行程</li>`;
+  const ev=arr('events').filter(e=>e.day===cur).sort((a,b)=>a.time&&b.time&&a.time!==b.time?a.time.localeCompare(b.time):(a.seq??1e15)-(b.seq??1e15));
+  $('tl').innerHTML=ev.length?ev.map(e=>`<li><div class="t">${e.time?esc(e.time):'<i class="dot"></i>'}</div><div><button class="ev" type="button" data-id="${esc(e.id)}"><b><span class="tag k-${esc(e.kind)}">${esc(e.kind)}</span>${esc(e.title)}</b>${e.place?`<span class="pl">${esc(e.place)}</span>`:''}${e.note?`<span class="nt">${esc(e.note)}</span>`:''}</button><div>${e.place?`<a class="lnk" href="${esc(mapUrl(e.place))}" target="_blank" rel="noopener">地圖導航</a>`:''}${safeUrl(e.link)?` ・ <a class="lnk" href="${esc(e.link)}" target="_blank" rel="noopener">相關連結</a>`:''}</div></div></li>`).join(''):`<li style="display:block" class="empty">這天還沒有行程</li>`;
 }
 function renderInfo(){
   $('infoSecs').innerHTML=Object.entries(SECS).map(([k,n])=>{const cs=arr('cards').filter(c=>c.sec===k);return `<div class="sec-${k}"><h3>${n}</h3><div class="cards">${cs.map(c=>`<button type="button" class="card ticket" data-card="${esc(c.id)}"><b>${esc(c.title)}</b><p>${esc(c.lines)}</p>${safeUrl(c.link)?'<p class="lnk">有附連結・點開編輯</p>':''}</button>`).join('')}<button type="button" class="btn add" style="margin:0" data-newcard="${k}">＋ 新增${n}</button></div></div>`}).join('');
@@ -88,7 +88,7 @@ function renderTools(){
 const PHR=[['すみません','sumimasen','不好意思（叫人、借過）'],['これをください','kore o kudasai','我要這個'],['おいくらですか','oikura desu ka','多少錢？'],['カードで払えますか','kādo de haraemasu ka','可以刷卡嗎？'],['免税できますか','menzei dekimasu ka','可以免稅嗎？'],['4人です','yonin desu','我們 4 個人'],['トイレはどこですか','toire wa doko desu ka','廁所在哪裡？'],['〇〇駅はどこですか','〇〇 eki wa doko desu ka','〇〇車站在哪裡？'],['お会計お願いします','okaikei onegaishimasu','麻煩結帳'],['写真を撮ってもらえますか','shashin o totte moraemasu ka','可以幫我們拍照嗎？'],['助けてください','tasukete kudasai','請幫幫我'],['病院に行きたいです','byōin ni ikitai desu','我想去醫院']];
 $('phr').innerHTML=PHR.map(p=>`<button type="button" data-jp="${p[0]}"><span class="jp">${p[0]}</span><span class="ro">${p[1]}</span><span>${p[2]}</span></button>`).join('');
 
-function render(){renderHead();renderPlan();renderInfo();renderMoney();renderList();renderTools();$('sampleNote').style.display=base.rev===1?'':'none'}
+function render(){renderHead();renderPlan();renderInfo();renderMoney();renderList();renderTools();$('sampleNote').style.display=''}
 
 // ---- dialog ----
 let dlgSave=null,dlgDel=null;
@@ -106,7 +106,7 @@ $('dlgDel').onclick=()=>{if($('dlgDel').dataset.arm){delete $('dlgDel').dataset.
 $('dlg').addEventListener('close',()=>{delete $('dlgDel').dataset.arm;$('dlgDel').textContent='刪除'});
 const dayOpts=DAYS.map(d=>[d.i,`第${d.i+1}天 ${dayLabel(d)}`]);
 const EVF=[{k:'title',l:'行程名稱',req:1},[{k:'time',l:'時間',t:'time'},{k:'kind',l:'類型',opts:KINDS}],{k:'day',l:'日期',opts:dayOpts,num:1},{k:'place',l:'地點（會產生地圖導航）'},{k:'note',l:'備註',area:1},{k:'link',l:'連結（https://…）',t:'url'}];
-const editEv=e=>open(e.id?'編輯行程':'新增行程',EVF,e,o=>{o.id=o.id||uid();put('events',o);toast('已儲存')},e.id?()=>del('events',e.id):null);
+const editEv=e=>open(e.id?'編輯行程':'新增行程',EVF,e,o=>{o.id=o.id||uid();if(o.seq==null)o.seq=Date.now();put('events',o);toast('已儲存')},e.id?()=>del('events',e.id):null);
 const CDF=[{k:'title',l:'標題',req:1},{k:'sec',l:'分類',opts:Object.entries(SECS)},{k:'lines',l:'內容（班機、地址、訂位代號…）',area:1},{k:'link',l:'連結（https://…，例如訂房確認信）',t:'url'}];
 const editCard=c=>open(c.id?'編輯資訊':'新增資訊',CDF,c,o=>{o.id=o.id||uid();put('cards',o);toast('已儲存')},c.id?()=>del('cards',c.id):null);
 const editExp=e=>{const ms=st.meta.members||[];open(e.id?'編輯花費':'記一筆',[{k:'title',l:'項目',req:1},[{k:'amt',l:'金額（日圓）',t:'number',req:1},{k:'cat',l:'類別',opts:CATS}],[{k:'day',l:'日期',opts:dayOpts,num:1},{k:'payer',l:'誰付的',opts:ms.length?ms:['我']}]],e,o=>{o.id=o.id||uid();put('expenses',o);toast('已記帳')},e.id?()=>del('expenses',e.id):null)};

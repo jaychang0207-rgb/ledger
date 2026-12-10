@@ -131,3 +131,4 @@ dialog label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .bk{display:flex;flex-wrap:wrap;gap:8px}
 .bk label.btn{display:inline-flex;align-items:center}
 [hidden]{display:none!important}
+.tl .dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--shu);margin:8px 4px 0 0}
