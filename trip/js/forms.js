@@ -229,6 +229,17 @@ export function hotelToExpense(c) {
   editExpense({ date: c.checkIn, amt: jpy || '', cat: '住宿', title: c.title, payerId: st.members[loc.prefs.me] ? loc.prefs.me : members()[0]?.id || '', note: c.costCur === 'TWD' ? `由台幣 ${c.cost} 換算` : '', cardId: c.id });
 }
 
+/** One of the family's own phrases (shared like everything else in the itinerary). */
+export function editPhrase(p, sits) {
+  const isNew = !p.id;
+  openForm(isNew ? '自己加一句常用語' : '編輯常用語', [
+    { k: 'cat', l: '分類', opts: [...sits, '自訂'] },
+    { k: 'zh', l: '中文', req: 1 },
+    { k: 'ja', l: '日文（可以從 Google 翻譯複製貼上）', req: 1, area: 1, rows: 2 },
+    { k: 'ro', l: '羅馬拼音（可空白）' },
+  ], { cat: '自訂', ...p }, (o) => { delete o.own; put('phrases', o); toast(isNew ? '學會新咒語了！' : '記錄完成！'); }, isNew ? null : () => { del('phrases', p.id); toast('已刪除'); }, '「___」可以當作填空的位置。');
+}
+
 export function editMember(m) {
   const isNew = !m.id;
   openForm(isNew ? '新的隊伍成員' : `隊伍成員：${m.name}`, [

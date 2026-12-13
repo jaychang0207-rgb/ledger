@@ -3,6 +3,7 @@ import * as S from './store.js';
 import { $, esc, dayLabel, toast, copyText, saveFile, ymd, armed, md } from './util.js';
 import { icon, pix, drawScene, dayIcon, memberSprite } from './sprites.js';
 import { initDialog, openForm, showBig, speak, showSheet, closeSheet } from './ui.js';
+import { editPhrase } from './forms.js';
 import { editEvent, newEvent, editDay, editExpense, newExpense, editCard, editMember, SECS, duplicateEvent, moveEvent, costToExpense, editBalance, hotelToExpense } from './forms.js';
 import { cardSheet, cardLine } from './views/travel.js';
 import { seal, collect } from './secret.js';
@@ -10,7 +11,7 @@ import { ui } from './state.js';
 import { renderToday } from './views/today.js';
 import { renderPlan, itemSheet } from './views/plan.js';
 import { renderMap, setNewAt, focusPlace, closeMapCard, locate } from './views/map.js';
-import { renderTalk, PHRASES } from './views/talk.js';
+import { renderTalk, allPhrases, phrase, fillSheet, bigLines, allergyCards, ANSWERS, convoHtml, SITUATIONS } from './views/talk.js';
 import { renderMore, PAGES } from './views/more.js';
 
 const TABS = ['today', 'plan', 'map', 'talk', 'more'];
@@ -95,7 +96,7 @@ function search(q) {
   S.arr('cards').forEach((c) => { if (hit(c.title, c.lines, c.nameJa, c.nameEn, c.addressJa, c.bookingRef, c.flightNo, c.fromStation, c.toStation, c.line, c.note)) out.push({ t: c.title, s: `${SECS[c.sec] || ''}・${cardLine(c)}`, go: () => openCard(c.id) }); });
   Object.values(S.st.expenses).forEach((x) => { if (hit(x.title, x.note, x.cat)) out.push({ t: `${x.title} ¥${Math.round(x.amt || 0).toLocaleString('zh-TW')}`, s: `花費・${x.date ? dayLabel(x.date) : ''}`, go: () => { location.hash = 'more-money'; } }); });
   S.arr('checks').forEach((c) => { if (hit(c.text, c.group)) out.push({ t: c.text, s: c.list === 'pack' ? '行李清單' : '購物清單', go: () => { ui.list = c.list; location.hash = 'more-list'; render(); } }); });
-  PHRASES.forEach((p, i) => { if (hit(p[1], p[2], p[3])) out.push({ t: p[1], s: `常用語・${p[2]}`, go: () => showPhrase(i) }); });
+  allPhrases().forEach((p) => { if (hit(p.zh, p.ja, p.ro, p.cat)) out.push({ t: p.zh, s: `常用語・${p.ja}`, go: () => (/_{2,}/.test(p.ja) ? showSheet(fillSheet(p)) : showPhrase(p.id)) }); });
   return out.slice(0, 40);
 }
 let results = [];
@@ -105,9 +106,29 @@ $('q').oninput = () => { results = search($('q').value); $('sres').innerHTML = r
 $('sres').onclick = (e) => { const b = e.target.closest('[data-res]'); if (!b) return; const r = results[+b.dataset.res]; $('searchDlg').close(); r && r.go(); };
 
 // ---------- phrases & show-big ----------
-function showPhrase(i) { const p = PHRASES[i]; showBig([{ t: p[2], cls: 'ja huge' }, { t: p[3], cls: 'ro' }, { t: p[1], cls: 'zh' }], p[2]); }
+function showPhrase(id, fz, fj) { const p = phrase(id); if (!p) return; const b = bigLines(p, fz, fj); closeSheet(); showBig(b.lines, b.say); }
+function showAllergy(mid) { const a = allergyCards().find((x) => x.m.id === mid); if (a) showBig([...a.ja.split('\n').map((t, i) => ({ t, cls: i === 1 ? 'ja huge' : 'ja' })), { t: a.zh, cls: 'zh' }], a.ja.replace(/\n/g, '')); }
+// conversation mode
+let cv = { id: '', ans: '' };
+function openConvo(id) { cv = { id: id || '', ans: '' }; drawConvo(); if (!$('convo').open) $('convo').showModal(); }
+function drawConvo() { $('convoBody').innerHTML = convoHtml(phrase(cv.id), cv.ans); }
+$('convo').addEventListener('click', (e) => {
+  const a = e.target.closest('[data-ans]'); if (a) { const [j, z] = ANSWERS[+a.dataset.ans]; cv.ans = `${z}（${j}）`; drawConvo(); return; }
+  if (e.target.id === 'cvClose') $('convo').close();
+  if (e.target.id === 'cvSay') speak(phrase(cv.id)?.ja || 'こんにちは。日本語が少ししか話せません。');
+});
+$('convo').addEventListener('change', (e) => { if (e.target.id === 'cvPick') { cv = { id: e.target.value, ans: '' }; drawConvo(); } });
+$('convo').addEventListener('input', (e) => { if (e.target.id === 'cvNum') { const r = $('convo').querySelector('.cv-reply'); r.innerHTML = e.target.value ? `對方寫：<b>${esc(e.target.value)}</b>` : ''; } });
+// voice input
+function listen(lang) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+  const r = new SR(); r.lang = lang; r.interimResults = false; r.maxAlternatives = 1;
+  r.onresult = (ev) => { const t = ev.results[0][0].transcript; if ($('trText')) { $('trText').value = t; $('trText').dataset.lang = lang; } toast('聽到了：' + t); };
+  r.onerror = () => toast('沒有聽清楚，或沒有允許使用麥克風');
+  try { r.start(); toast(lang === 'ja-JP' ? '請對方說日文…' : '請說中文…'); } catch { /* already listening */ }
+}
 function openItem(id) { const it = S.st.events[id]; if (!it) return; ui.sheetId = id; ui.sheetCard = false; showSheet(itemSheet(it)); }
-const phraseIdx = () => PHRASES.findIndex((p) => p[2].startsWith('荷物を預かって'));
+const phraseIdx = () => 'luggage';
 function openCard(id) { const c = S.st.cards[id]; if (!c) return; ui.sheetId = id; ui.sheetCard = true; showSheet(cardSheet(c, phraseIdx())); }
 function showStaff(c) { const to = c.toJa || `${c.toStation}駅`; showBig([{ t: to, cls: 'ja huge' }, { t: `${to}まで行きたいです`, cls: 'ja' }, { t: [c.line, c.trainNo].filter(Boolean).join(' '), cls: 'ja' }, { t: `我想去 ${c.toStation || ''}`, cls: 'zh' }], `${to}まで行きたいです`); }
 function showItem(e) { showBig([{ t: e.nameJa || e.title, cls: 'ja huge' }, { t: e.addressJa || '', cls: 'ja' }, { t: 'ここに行きたいです', cls: 'ja' }, { t: '我想去這裡', cls: 'zh' }], `ここに行きたいです。${e.nameJa || ''}`); }
@@ -118,7 +139,7 @@ function showDriver(id) {
 
 // ---------- clicks ----------
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-mapk],[data-locate],[data-mapgo],[data-pick],[data-pickcancel],[data-mapclose],[data-d],[data-go],[data-id],[data-item],[data-cs],[data-bal],[data-hcost],[data-staff],[data-pm],[data-copytext],[data-showitem],[data-edititem],[data-cost],[data-dup],[data-up],[data-down],[data-clr],[data-editday],[data-card],[data-newcard],[data-driver],[data-exp],[data-ef],[data-ls],[data-rm],[data-mapf],[data-talk],[data-say],[data-show],[data-copy],[data-quick],[data-member],[data-newmember],[data-edittrip],[data-font],[data-elder]');
+  const t = e.target.closest('[data-fav],[data-fillsheet],[data-fill],[data-acard],[data-convo],[data-editphrase],[data-newphrase],[data-mic],[data-retr],[data-savetr],[data-trall],[data-mapk],[data-locate],[data-mapgo],[data-pick],[data-pickcancel],[data-mapclose],[data-d],[data-go],[data-id],[data-item],[data-cs],[data-bal],[data-hcost],[data-staff],[data-pm],[data-copytext],[data-showitem],[data-edititem],[data-cost],[data-dup],[data-up],[data-down],[data-clr],[data-editday],[data-card],[data-newcard],[data-driver],[data-exp],[data-ef],[data-ls],[data-rm],[data-mapf],[data-talk],[data-say],[data-show],[data-copy],[data-quick],[data-member],[data-newmember],[data-edittrip],[data-font],[data-elder]');
   if (!t) return; const d = t.dataset; const ro = S.readOnly();
   if (d.d != null) { ui.cur = +d.d; ui.planMode = 'day'; if (view !== 'plan') location.hash = 'plan'; else { render(); scrollTo(0, 0); } return; }
   if (d.pm) { ui.planMode = d.pm; render(); return; }
@@ -141,9 +162,16 @@ document.addEventListener('click', (e) => {
   if (d.ls) { ui.list = d.ls; render(); return; }
   if (d.mapf) { ui.mapF = d.mapf; render(); return; }
   if (d.talk) { ui.talkCat = d.talk; render(); return; }
-  if (d.say != null) { speak(PHRASES[+d.say][2]); return; }
-  if (d.show != null) { closeSheet(); return showPhrase(+d.show); }
-  if (d.copy != null) return copyText(PHRASES[+d.copy][2]);
+  if (d.say) { const p = phrase(d.say); if (p) speak(p.ja); return; }
+  if (d.show) return showPhrase(d.show);
+  if (d.fav) { toast(S.toggleFav(d.fav) ? '已收藏' : '已取消收藏'); return; }
+  if (d.fillsheet) { const p = phrase(d.fillsheet); if (p) showSheet(fillSheet(p)); return; }
+  if (d.fill) return showPhrase(d.fill, d.fz, d.fj);
+  if (d.acard) return showAllergy(d.acard);
+  if (d.convo != null) return openConvo(d.convo);
+  if (d.mic) return listen(d.mic);
+  if (d.retr != null) { const h = (S.loc.trHist || [])[+d.retr]; if (h) gTranslate(h.t, h.dir === 'ja' ? 'ja' : 'zh-TW', h.dir === 'ja' ? 'zh-TW' : 'ja'); return; }
+  if (d.trall != null) { ui.trAll = true; render(); return; }
   if (d.font) { S.setPrefs({ font: d.font }); return; }
   if (d.elder != null) { S.setPrefs({ elder: d.elder === '1' }); toast(d.elder === '1' ? '已開啟長輩模式' : '已關閉長輩模式'); location.hash = d.elder === '1' ? 'today' : 'more-prefs'; return; }
   if (ro) return;
@@ -165,6 +193,9 @@ document.addEventListener('click', (e) => {
   if (d.member) return editMember(S.st.members[d.member]);
   if (d.newmember != null) return editMember({});
   if (d.edittrip != null) return editTrip();
+  if (d.newphrase != null) return editPhrase({}, SITUATIONS);
+  if (d.editphrase) { const p = S.st.phrases[d.editphrase]; return p && editPhrase(p, SITUATIONS); }
+  if (d.savetr != null) { const h = (S.loc.trHist || [])[+d.savetr]; if (h) editPhrase(h.dir === 'ja' ? { ja: h.t, zh: '' } : { zh: h.t, ja: '' }, SITUATIONS); }
 });
 document.addEventListener('change', (e) => {
   const id = e.target.dataset?.ck;
@@ -178,13 +209,15 @@ document.addEventListener('submit', (e) => {
     e.preventDefault(); const v = $('qaText').value.trim(); if (!v) return;
     S.put('checks', { list: ui.list, group: $('qaGroup').value, text: v, done: false }); setTimeout(() => $('qaText')?.focus(), 0);
   }
-  if (e.target.id === 'trForm') { e.preventDefault(); openTranslate('zh-TW', 'ja'); }
+  if (e.target.id === 'trForm') { e.preventDefault(); openTranslate($('trText').dataset.lang === 'ja-JP' ? 'ja' : 'zh-TW', $('trText').dataset.lang === 'ja-JP' ? 'zh-TW' : 'ja'); }
+  if (e.target.id === 'fillForm') { e.preventDefault(); const v = $('fillIn').value.trim(); if (!v) { toast('請先輸入要填的字'); return; } showPhrase(e.target.dataset.pid, v, v); }
   if (e.target.id === 'passForm') {
     e.preventDefault(); const p = $('passIn').value.trim(); if (p.length < 6) { toast('密語至少 6 個字'); return; }
     S.unlock(p).then((ok) => toast(ok ? (S.secret.state === 'open' ? `解鎖成功，讀到 ${S.secret.n} 項資料` : '密語已設定') : '密語不對，請再試一次'));
   }
 });
 document.addEventListener('input', (e) => {
+  if (e.target.id === 'trText') delete e.target.dataset.lang;
   if (e.target.id === 'cvJ' || e.target.id === 'cvT') {
     const r = S.rate(); const j = e.target.id === 'cvJ' ? +e.target.value || 0 : r ? (+e.target.value || 0) / r : 0;
     ui.cvJ = Math.round(j); if (e.target.id === 'cvJ') $('cvT').value = Math.round(j * r); else $('cvJ').value = Math.round(j);
@@ -194,8 +227,9 @@ document.addEventListener('input', (e) => {
 document.addEventListener('click', (e) => { if (e.target.id === 'trJa') openTranslate('ja', 'zh-TW'); });
 function openTranslate(sl, tl) {
   const text = ($('trText')?.value || '').trim(); if (!text) { toast('請先輸入要翻譯的文字'); return; }
-  const a = document.createElement('a'); a.href = `https://translate.google.com/?sl=${sl}&tl=${tl}&text=${encodeURIComponent(text)}&op=translate`; a.target = '_blank'; a.rel = 'noopener'; a.click();
+  S.addTrHist(text, sl === 'ja' ? 'ja' : 'zh'); gTranslate(text, sl, tl);
 }
+function gTranslate(text, sl, tl) { const a = document.createElement('a'); a.href = `https://translate.google.com/?sl=${sl}&tl=${tl}&text=${encodeURIComponent(text)}&op=translate`; a.target = '_blank'; a.rel = 'noopener'; a.click(); }
 document.addEventListener('keydown', (e) => {
   if (view !== 'plan' || document.querySelector('dialog[open]') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   if (e.key === 'ArrowLeft' && ui.cur > 0) { ui.cur--; render(); }

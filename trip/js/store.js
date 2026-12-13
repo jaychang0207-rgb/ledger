@@ -7,7 +7,7 @@ import { open as openSecret, canCrypt, isSecretField } from './secret.js';
 
 const DB_NAME = 'trip2027', STORE = 'kv', KEY = 'loc';
 const OLD_LS = 'trip2027-v1';
-export const COLS = ['events', 'cards', 'checks', 'members', 'days'];
+export const COLS = ['events', 'cards', 'checks', 'members', 'days', 'phrases'];
 
 const emptyLoc = () => ({
   v: 2, edits: Object.fromEntries(COLS.map((c) => [c, {}])), del: Object.fromEntries(COLS.map((c) => [c, []])),
@@ -177,6 +177,9 @@ export function restoreJson(text) {
   loc.trip = { ...d.trip, ...loc.trip };
   save(); build(); emit();
 }
+/** 翻譯紀錄: newest first, at most 50, only on this phone. */
+export function addTrHist(t, dir) { loc.trHist = [{ t, dir, at: Date.now() }, ...(loc.trHist || []).filter((h) => h.t !== t)].slice(0, 50); save(); emit(); }
+export function toggleFav(id) { const f = new Set(loc.prefs.fav || []); if (f.has(id)) f.delete(id); else f.add(id); setPrefs({ fav: [...f] }); return f.has(id); }
 export function markBackup() { loc.lastBackup = new Date().toISOString(); save(); }
 
 // ---------- day helpers ----------

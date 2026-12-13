@@ -77,7 +77,7 @@ function sos() {
   return `<div class="cards">${fixed.map(([a, n]) => `<div class="card emer"><b>${a}</b>${tel(n)}</div>`).join('')}</div><p class="note">代表處與觀光局電話出發前請再到官網確認一次。點號碼可以直接撥打。</p>
   <h3>今晚住宿 <small>走散時回這裡集合</small></h3><div class="win">${inn ? `<b>${esc(inn.title)}</b>${inn.nameJa ? `<p class="ja">${esc(inn.nameJa)}</p>` : ''}${inn.addressJa ? `<p class="ja sm">${esc(inn.addressJa)}</p>` : '<p class="note">還沒填日文地址（更多 → 旅店）</p>'}${inn.nameJa || inn.addressJa ? `<div class="row"><button class="btn sm" type="button" data-driver="${esc(inn.id)}">給司機看</button></div>` : ''}` : '<p class="empty">沒有住宿資料</p>'}</div>
   <h3>家人資料</h3><div class="cards">${ms || '<p class="empty">還沒有成員</p>'}</div>
-  <h3>緊急日語</h3><div class="row"><button class="btn pri" type="button" data-show="19">請叫救護車</button><button class="btn" type="button" data-show="20">我們迷路了</button><button class="btn" type="button" data-show="21">請幫幫我</button></div>`;
+  <h3>緊急日語</h3><div class="row"><button class="btn pri" type="button" data-show="ambulance">請叫救護車</button><button class="btn" type="button" data-show="lost">我們迷路了</button><button class="btn" type="button" data-show="help">請幫幫我</button><button class="btn" type="button" data-show="hospital">我想去醫院</button></div>`;
 }
 
 function party() {

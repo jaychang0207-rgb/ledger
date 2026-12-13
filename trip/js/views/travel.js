@@ -132,7 +132,7 @@ export function cardSheet(c, phraseIdx = -1) {
     if (c.nameJa || c.addressJa) acts.push(`<button class="btn sm" type="button" data-driver="${esc(c.id)}">給司機看</button>`);
     if (c.addressJa) acts.push(`<button class="btn sm" type="button" data-copytext="${esc(c.addressJa)}">複製地址</button>`);
     copyRef();
-    if (phraseIdx >= 0) acts.push(`<button class="btn sm" type="button" data-show="${phraseIdx}">寄放行李（日文）</button>`);
+    if (phraseIdx && phraseIdx !== -1) acts.push(`<button class="btn sm" type="button" data-show="${phraseIdx}">寄放行李（日文）</button>`);
     if (!ro) acts.push(`<button class="btn sm" type="button" data-pick="cards:${esc(c.id)}">${c.lat !== undefined && c.lat !== '' ? '改地圖位置' : '在地圖上設定位置'}</button>`);
     if (c.cost && !ro) acts.push(`<button class="btn sm" type="button" data-hcost="${esc(c.id)}">轉成記帳</button>`);
   } else {

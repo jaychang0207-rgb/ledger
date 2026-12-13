@@ -433,3 +433,32 @@ form.pass label{flex:1;display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .mlist .linkish{padding:2px 0;min-height:32px}
 .mlist .linkbtn{display:block}
 .seg button:disabled{opacity:.35}
+/* part 5: translation */
+.tools{margin:0 0 12px}
+.ph-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.star{border:0;background:none;color:var(--mute);font-size:24px;line-height:1;padding:0 2px;min-width:40px;min-height:40px;cursor:pointer}
+.star.on{color:var(--gold)}
+.phrase.slot .jp{color:#fff}
+.acard{margin:0 0 14px}
+.acard b{color:var(--gold);font-size:18px}
+.fillchips{gap:8px}
+.fillchips .chip{cursor:pointer;font-size:15px;padding:6px 12px;min-height:40px;border-color:var(--gold);color:#fff;display:inline-grid;line-height:1.2;text-align:center}
+.fillchips .chip small{font-size:12px;color:var(--sky)}
+.mic{margin-top:8px}
+.tlog li{grid-template-columns:minmax(0,1fr);gap:4px}
+.tlog li .row{margin-top:2px}
+dialog.convo{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:var(--bg)}
+dialog.convo::backdrop{background:var(--bg)}
+#convoBody{height:100%;display:grid;grid-template-rows:3fr 2fr}
+.convo .them{transform:rotate(180deg);background:#fffbe8;color:#1d1a33;padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0;border-bottom:4px dashed var(--gold)}
+.convo .cv-ja{margin:0;font:700 clamp(22px,6.5vw,36px)/1.3 "Noto Sans JP",sans-serif}
+.convo .cv-hint{margin:0;font:14px "Noto Sans JP",sans-serif;color:#665f80}
+.cv-ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cv-ans button{font:700 15px/1.25 "Noto Sans JP",sans-serif;padding:6px 4px;min-height:44px;border:3px solid #1d1a33;border-radius:8px;background:#fff;color:#1d1a33;cursor:pointer}
+.cv-num{display:grid;gap:4px;font:14px "Noto Sans JP",sans-serif;color:#665f80}
+.cv-num input{background:#fff;color:#1d1a33;border-color:#1d1a33}
+.convo .us{min-height:0;padding:14px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.convo .cv-zh{margin:0;font-size:18px;color:var(--mute)}
+.convo .cv-reply{font-size:clamp(22px,6vw,30px);line-height:1.4;min-height:2.6em}
+.convo .cv-reply b{color:var(--gold)}
+.convo .us .row{margin-top:0}
