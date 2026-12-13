@@ -1,0 +1,8 @@
+俐方體11號 Cubic 11 (version 1.100)
+Copyright: Neo K. Shih-yin, Ke. / Cen-cyun, Liu. Luke Liu. / M+ BITMAP FONTS
+
+These fonts are free software.
+Unlimited permission is granted to use, copy, and distribute them, with or
+without modification, either commercially or noncommercially.
+(License text as embedded in the font file. Cubic 11 is also released under
+the SIL Open Font License 1.1: https://github.com/ACh-K/Cubic-11)
