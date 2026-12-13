@@ -5,6 +5,7 @@ import { st, days, focusIndex, todayIndex, itemsOn as allOn, lodgingFor, loc, ar
 const itemsOn = (date) => allOn(date).filter((e) => e.status !== 'cancelled');
 import { esc, dayLabel, nowHM, mapDir, safeUrl } from '../util.js';
 import { icon, KICON } from '../sprites.js';
+import { transportOn, reminders, travelTodos, cardRow } from './travel.js';
 
 /** The next thing to do on a day: during the trip the first unfinished item from now on. */
 export function nextItem(date) {
@@ -18,10 +19,8 @@ export function nextItem(date) {
 
 function todos() {
   const out = [];
-  arr('cards').forEach((c) => {
-    if (c.sec === 'hotel' && /名稱：\s*(\n|$)/.test(c.lines || '') && !c.nameJa) out.push({ t: `住宿「${c.title}」還沒填飯店名稱`, go: '#more-info' });
-    if (/(訂位代號|訂單編號)：\s*(\n|$)/.test(c.lines || '')) out.push({ t: `「${c.title}」還沒填訂位代號`, go: '#more-info' });
-  });
+  out.push(...travelTodos());
+  arr('cards').forEach((c) => { if (c.sec === 'ticket' && /(訂位代號|訂單編號)：\s*(\n|$)/.test(c.lines || '')) out.push({ t: `「${c.title}」還沒填訂單編號`, go: '#more-info' }); });
   const pack = arr('checks').filter((c) => c.list === 'pack'); const left = pack.filter((c) => !c.done).length;
   if (left) out.push({ t: `行李還有 ${left} 項沒準備`, go: '#more-list' });
   if (!arr('members').some((m) => m.phone)) out.push({ t: '還沒填家人的電話（走散時聯絡用）', go: '#more-party' });
@@ -52,12 +51,15 @@ export function renderToday() {
 
   const tl = `<h3>今日任務 <small><a href="#plan">看完整行程</a></small></h3><ul class="win mini">${items.map((e) => `<li class="${isDone(e) ? 'cleared' : ''} ${nx && e.id === nx.id ? 'now' : ''}">${icon(KICON[e.kind] || 'mark', 'ic')}<span class="px t">${esc(e.time || '－')}</span><button type="button" class="tt2 linkish" data-item="${esc(e.id)}">${esc(e.title)}</button><button type="button" class="clr sm ${isDone(e) ? 'on' : ''}" data-clr="${esc(e.id)}" aria-pressed="${isDone(e) ? 'true' : 'false'}" aria-label="${isDone(e) ? '取消完成' : '標記完成'}：${esc(e.title)}">${isDone(e) ? '✓' : ''}</button></li>`).join('') || '<li class="empty">沒有任務</li>'}</ul>`;
 
+  const moves = transportOn(d.date); const rem = reminders(d.date);
+  const remH = rem.length ? `<h3>今日提醒</h3><ul class="win remind">${rem.map((x) => `<li class="${x.cls || ''}"><button type="button" class="linkish" data-cs="${esc(x.id)}">${esc(x.t)}</button></li>`).join('')}</ul>` : '';
+  const moveH = moves.length ? `<h3>今日交通</h3><ul class="win places cl">${moves.map((c) => cardRow(c)).join('')}</ul>` : '';
   const innQ = inn ? (inn.addressJa || inn.nameJa || inn.title) : '';
   const innH = inn ? `<h3>今晚住哪</h3><div class="win inn">${icon('bed', 'ic-lg')}<div><b>${esc(inn.title)}</b>${inn.nameJa ? `<span class="ja">${esc(inn.nameJa)}</span>` : ''}${inn.addressJa ? `<span class="ja sm">${esc(inn.addressJa)}</span>` : (!ro ? `<button class="linkbtn" type="button" data-card="${esc(inn.id)}">填飯店日文名稱與地址</button>` : '')}</div>
-    <div class="row"><a class="btn pri" href="${esc(mapDir(innQ))}" target="_blank" rel="noopener">回飯店</a>${inn.nameJa || inn.addressJa ? `<button class="btn" type="button" data-driver="${esc(inn.id)}">給司機看</button>` : ''}</div></div>`
+    <div class="row"><a class="btn pri" href="${esc(mapDir(innQ))}" target="_blank" rel="noopener">回飯店</a>${inn.nameJa || inn.addressJa ? `<button class="btn" type="button" data-driver="${esc(inn.id)}">給司機看</button>` : ''}<button class="btn" type="button" data-cs="${esc(inn.id)}">飯店資料</button></div></div>`
     : (fi < n - 1 ? `<h3>今晚住哪</h3><div class="win"><p class="empty">這晚還沒有住宿資料${ro ? '' : '，可到「更多 → 冒險手冊」新增並填入住日期'}</p></div>` : '');
 
   const keys = `<h3>快捷鍵</h3><div class="keys">${ro ? '' : `<button type="button" class="key" data-quick="expense">${icon('coin')}<span>記一筆帳</span></button>`}<a class="key" href="#talk">${icon('talk')}<span>常用語</span></a><a class="key" href="#more-rate">${icon('potion')}<span>匯率換算</span></a><a class="key sos" href="#more-sos">${icon('sos')}<span>緊急資訊</span></a></div>`;
 
-  document.getElementById('v-today').innerHTML = head + stage + next + tl + innH + keys;
+  document.getElementById('v-today').innerHTML = head + stage + remH + next + moveH + tl + innH + keys;
 }

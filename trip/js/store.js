@@ -3,6 +3,7 @@
 // loc   = this phone's own data in IndexedDB: edits/deletions layered over base, expenses, ticks, prefs
 // st    = what the app shows: base with loc applied
 import { addDays, diffDays, parseDate, ymd, uid } from './util.js';
+import { open as openSecret, canCrypt, isSecretField } from './secret.js';
 
 const DB_NAME = 'trip2027', STORE = 'kv', KEY = 'loc';
 const OLD_LS = 'trip2027-v1';
@@ -69,11 +70,34 @@ export function migrate(o) {
   return n;
 }
 
+// ---------- 家庭密語 (see secret.js) ----------
+const PASS_KEY = 'pass', PASS_LS = 'trip2027-pass';
+let pass = '';
+/** state: none (file has no encrypted part) · locked (no passphrase yet) · open · wrong · unsupported */
+export const secret = { data: null, state: 'none', n: 0 };
+async function savePass(p) { pass = p; try { await idbSet(PASS_KEY, p); } catch { try { if (p) localStorage.setItem(PASS_LS, p); else localStorage.removeItem(PASS_LS); } catch { /* ignore */ } } }
+export const hasPass = () => !!pass;
+export const getPass = () => pass;
+/** Try a passphrase (or the saved one) on the encrypted part of the shared file. */
+export async function unlock(p = pass) {
+  if (!base.secret) { secret.state = 'none'; secret.data = null; if (p && p !== pass) await savePass(p); build(); emit(); return true; }
+  if (!canCrypt()) { secret.state = 'unsupported'; return false; }
+  if (!p) { secret.state = 'locked'; return false; }
+  try {
+    secret.data = await openSecret(base.secret, p); secret.state = 'open';
+    secret.n = Object.values(secret.data).reduce((s, c) => s + Object.values(c).reduce((t, f) => t + Object.keys(f).length, 0), 0);
+    if (p !== pass) await savePass(p);
+    build(); emit(); return true;
+  } catch { secret.data = null; secret.state = p === pass ? 'wrong' : secret.state; build(); emit(); return false; }
+}
+export async function forgetPass() { await savePass(''); try { await idbSet(PASS_KEY, ''); } catch { /* ignore */ } secret.data = null; secret.state = base.secret ? 'locked' : 'none'; build(); emit(); }
+
 export async function loadLocal() {
   let o = null;
   try { o = await idbGet(KEY); } catch { storageKind = 'localStorage'; }
   if (!o) { try { o = JSON.parse(localStorage.getItem(OLD_LS + '-fallback') || localStorage.getItem(OLD_LS) || 'null'); } catch { o = null; } }
   loc = migrate(o);
+  try { pass = (await idbGet(PASS_KEY)) || ''; } catch { pass = localStorage.getItem(PASS_LS) || ''; }
   build(); save();
 }
 
@@ -83,7 +107,9 @@ export async function loadBase() {
   base = await r.json();
   const hadEdits = Object.keys(loc.edits.events).length || loc.del.events.length;
   const isNewer = loc.seenRev && base.rev > loc.seenRev && hadEdits;
-  loc.seenRev = base.rev; save(); build(); emit();
+  loc.seenRev = base.rev; save();
+  await unlock();
+  build(); emit();
   return isNewer;
 }
 
@@ -91,8 +117,15 @@ export async function loadBase() {
 export function build() {
   for (const c of COLS) {
     const o = {}; const gone = new Set(loc.del[c] || []);
-    (base[c] || []).forEach((x) => { if (!gone.has(x.id)) o[x.id] = { ...x }; });
-    Object.values(loc.edits[c] || {}).forEach((x) => { if (!gone.has(x.id)) o[x.id] = { ...(o[x.id] || {}), ...x }; });
+    const sec = (secret.data && secret.data[c]) || {};
+    (base[c] || []).forEach((x) => { if (!gone.has(x.id)) o[x.id] = { ...x, ...(sec[x.id] || {}) }; });
+    Object.values(loc.edits[c] || {}).forEach((x) => {
+      if (gone.has(x.id)) return;
+      const m = { ...(o[x.id] || {}), ...x };
+      // An older local copy without a secret field should not hide the shared (decrypted) value.
+      Object.entries(sec[x.id] || {}).forEach(([k, v]) => { if ((m[k] === '' || m[k] == null) && isSecretField(c, k)) m[k] = v; });
+      o[x.id] = m;
+    });
     st[c] = o;
   }
   st.expenses = loc.expenses;

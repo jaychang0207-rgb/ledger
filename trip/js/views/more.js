@@ -1,22 +1,26 @@
 // 更多: menu of the other modules, each its own page (#more-xxx).
-import { st, arr, members, member, rate, days, loc, readOnly, lodgingFor, focusIndex, storageKind, changeCount, base } from '../store.js';
+import { st, arr, members, member, rate, days, loc, readOnly, lodgingFor, focusIndex, storageKind, changeCount, base, secret } from '../store.js';
 import { esc, fmt, dayLabel, md } from '../util.js';
 import { icon, memberSprite } from '../sprites.js';
 import { CATS, SECS, SECRPG } from '../forms.js';
+import { movePage, innPage, lockPage } from './travel.js';
 import { ui } from '../state.js';
 
 export const PAGES = {
   money: ['金幣袋', '旅費記帳與分帳', 'coin'],
   list: ['道具欄', '行李與購物清單', 'bag'],
-  info: ['冒險手冊', '機票、住宿、票券、證件', 'book'],
+  move: ['交通', '航班、鐵路、票券、IC 卡', 'train'],
+  inn: ['旅店', '每晚住哪、訂房資料', 'bed'],
+  info: ['冒險手冊', '票券、預約、證件、保險', 'book'],
   sos: ['求救訊號', '緊急電話與家人資料', 'sos'],
   party: ['隊伍成員', '家人資料、顏色、權限', 'party'],
   rate: ['兌換所', '日圓台幣換算', 'potion'],
   trip: ['旅程設定', '名稱、日期、城市、匯率', 'flag'],
   prefs: ['顯示設定', '字級、長輩模式、我是誰', 'gear'],
   save: ['存檔與讀檔', '備份、還原、匯出', 'save'],
+  lock: ['家庭密語', '訂位代號、地址加密分享', 'key'],
 };
-const ELDER_PAGES = ['sos', 'rate', 'prefs'];
+const ELDER_PAGES = ['sos', 'inn', 'rate', 'prefs'];
 const back = '<a class="back" href="#more">◀ 更多</a>';
 const title = (k) => `${back}<h2>${PAGES[k][0]}<small>${PAGES[k][1]}</small></h2>`;
 const avatar = (m, cls = 'av') => `<span class="${cls}">${memberSprite(m, '', 'face')}</span>`;
@@ -28,7 +32,7 @@ export function renderMore(sub) {
     el.innerHTML = `<h2>更多<small>其他功能</small></h2><div class="menu">${keys.map((k) => `<a class="win mitem ${k === 'sos' ? 'sos' : ''}" href="#more-${k}">${icon(PAGES[k][2], 'ic-lg')}<b class="px">${PAGES[k][0]}</b><span>${PAGES[k][1]}</span></a>`).join('')}</div>`;
     return;
   }
-  el.innerHTML = title(sub) + ({ money, list, info, sos, party, rate: rateP, trip, prefs, save })[sub]();
+  el.innerHTML = title(sub) + ({ money, list, info, sos, party, rate: rateP, trip, prefs, save, move: movePage, inn: innPage, lock: lockPage })[sub]();
 }
 
 function money() {
@@ -62,7 +66,7 @@ function list() {
 
 function info() {
   const ro = readOnly();
-  return Object.entries(SECS).map(([k, n]) => { const cs = arr('cards').filter((c) => c.sec === k); return `<h3>${SECRPG[k]} <small>${n}</small></h3><div class="cards">${cs.map((c) => `<div class="card"><button type="button" class="cardbtn" data-card="${esc(c.id)}" ${ro ? 'disabled' : ''}><b>${esc(c.title)}</b>${c.checkIn ? `<span class="pl">${md(c.checkIn)} 入住 → ${md(c.checkOut)} 退房</span>` : ''}${c.nameJa ? `<span class="ja">${esc(c.nameJa)}</span>` : ''}${c.addressJa ? `<span class="ja sm">${esc(c.addressJa)}</span>` : ''}<p>${esc(c.lines)}</p></button>${c.nameJa || c.addressJa ? `<div class="row"><button class="btn sm" type="button" data-driver="${esc(c.id)}">給司機看</button></div>` : ''}</div>`).join('')}${ro ? '' : `<button type="button" class="btn add" data-newcard="${k}">＋ 新增${n}</button>`}</div>`; }).join('') + '<p class="note">共用行程放在公開的 GitHub 上，訂位代號、護照號碼請直接在 App 裡填，只會存在這支手機。</p>';
+  return Object.entries(SECS).filter(([k]) => k === 'ticket' || k === 'doc').map(([k, n]) => { const cs = arr('cards').filter((c) => c.sec === k); return `<h3>${SECRPG[k]} <small>${n}</small></h3><div class="cards">${cs.map((c) => `<div class="card"><button type="button" class="cardbtn" data-cs="${esc(c.id)}"><b>${esc(c.title)}</b>${c.checkIn ? `<span class="pl">${md(c.checkIn)} 入住 → ${md(c.checkOut)} 退房</span>` : ''}${c.nameJa ? `<span class="ja">${esc(c.nameJa)}</span>` : ''}${c.addressJa ? `<span class="ja sm">${esc(c.addressJa)}</span>` : ''}<p>${c.lines ? esc(c.lines) : base.secret && secret.state !== 'open' ? '🔒 輸入家庭密語後顯示' : ''}</p></button>${c.nameJa || c.addressJa ? `<div class="row"><button class="btn sm" type="button" data-driver="${esc(c.id)}">給司機看</button></div>` : ''}</div>`).join('')}${ro ? '' : `<button type="button" class="btn add" data-newcard="${k}">＋ 新增${n}</button>`}</div>`; }).join('') + '<p class="note">航班、鐵路在「交通」，飯店在「旅店」。這裡的內容會用家庭密語加密後才分享，護照號碼建議只存在自己手機。</p>';
 }
 
 function sos() {
@@ -71,14 +75,14 @@ function sos() {
   const inn = lodgingFor(days()[focusIndex()]?.date || '');
   const ms = members().map((m) => `<div class="win memcard">${avatar(m)}<div><b>${esc(m.name)}</b>${m.romanName ? `<span class="pl">${esc(m.romanName)}</span>` : ''}<dl>${[['電話', m.phone], ['過敏', m.allergies], ['常用藥', m.medications], ['血型', m.bloodType]].map(([a, b]) => `<dt>${a}</dt><dd>${b ? (a === '電話' ? tel(b) : esc(b)) : '<span class="blank">未填</span>'}</dd>`).join('')}</dl></div></div>`).join('');
   return `<div class="cards">${fixed.map(([a, n]) => `<div class="card emer"><b>${a}</b>${tel(n)}</div>`).join('')}</div><p class="note">代表處與觀光局電話出發前請再到官網確認一次。點號碼可以直接撥打。</p>
-  <h3>今晚住宿 <small>走散時回這裡集合</small></h3><div class="win">${inn ? `<b>${esc(inn.title)}</b>${inn.nameJa ? `<p class="ja">${esc(inn.nameJa)}</p>` : ''}${inn.addressJa ? `<p class="ja sm">${esc(inn.addressJa)}</p>` : '<p class="note">還沒填日文地址（冒險手冊 → 住宿）</p>'}${inn.nameJa || inn.addressJa ? `<div class="row"><button class="btn sm" type="button" data-driver="${esc(inn.id)}">給司機看</button></div>` : ''}` : '<p class="empty">沒有住宿資料</p>'}</div>
+  <h3>今晚住宿 <small>走散時回這裡集合</small></h3><div class="win">${inn ? `<b>${esc(inn.title)}</b>${inn.nameJa ? `<p class="ja">${esc(inn.nameJa)}</p>` : ''}${inn.addressJa ? `<p class="ja sm">${esc(inn.addressJa)}</p>` : '<p class="note">還沒填日文地址（更多 → 旅店）</p>'}${inn.nameJa || inn.addressJa ? `<div class="row"><button class="btn sm" type="button" data-driver="${esc(inn.id)}">給司機看</button></div>` : ''}` : '<p class="empty">沒有住宿資料</p>'}</div>
   <h3>家人資料</h3><div class="cards">${ms || '<p class="empty">還沒有成員</p>'}</div>
   <h3>緊急日語</h3><div class="row"><button class="btn pri" type="button" data-show="19">請叫救護車</button><button class="btn" type="button" data-show="20">我們迷路了</button><button class="btn" type="button" data-show="21">請幫幫我</button></div>`;
 }
 
 function party() {
   const ro = readOnly();
-  return `<div class="cards">${members().map((m) => `<div class="win memcard"><span class="av big" style="--mc:${esc(m.color)}">${memberSprite(m, '', 'hero')}</span><div><b class="px">${esc(m.name)}</b><span class="pl">${m.role === 'viewer' ? '只能看' : '可編輯'}${m.id === loc.prefs.me ? '・這支手機是我' : ''}</span>${m.allergies ? `<span class="pl">過敏：${esc(m.allergies)}</span>` : ''}${ro ? '' : `<div class="row"><button class="btn sm" type="button" data-member="${esc(m.id)}">編輯</button></div>`}</div></div>`).join('')}</div>${ro ? '' : '<button class="btn add" type="button" data-newmember>＋ 新增成員</button>'}<p class="note">名字和顏色是全家共用的；電話、過敏、藥物、血型只存在這支手機。</p>`;
+  return `<div class="cards">${members().map((m) => `<div class="win memcard"><span class="av big" style="--mc:${esc(m.color)}">${memberSprite(m, '', 'hero')}</span><div><b class="px">${esc(m.name)}</b><span class="pl">${m.role === 'viewer' ? '只能看' : '可編輯'}${m.id === loc.prefs.me ? '・這支手機是我' : ''}</span>${m.allergies ? `<span class="pl">過敏：${esc(m.allergies)}</span>` : ''}${ro ? '' : `<div class="row"><button class="btn sm" type="button" data-member="${esc(m.id)}">編輯</button></div>`}</div></div>`).join('')}</div>${ro ? '' : '<button class="btn add" type="button" data-newmember>＋ 新增成員</button>'}<p class="note">名字和顏色是全家共用的；電話、過敏、藥物、血型要用「家庭密語」加密後才會分享給家人。</p>`;
 }
 
 function rateP() {
@@ -95,7 +99,7 @@ function trip() {
 function prefs() {
   const p = loc.prefs;
   const fs = [['m', '標準'], ['l', '大'], ['xl', '特大']];
-  return `<h3>字級</h3><div class="seg">${fs.map(([v, n]) => `<button type="button" data-fs="${v}" class="${p.font === v ? 'on' : ''}">${n}</button>`).join('')}</div>
+  return `<h3>字級</h3><div class="seg">${fs.map(([v, n]) => `<button type="button" data-font="${v}" class="${p.font === v ? 'on' : ''}">${n}</button>`).join('')}</div>
   <h3>長輩模式</h3><div class="win"><p>開啟後只顯示今日、翻譯和緊急資訊，字放到最大，也不會不小心改到資料。</p><div class="row"><button class="btn ${p.elder ? '' : 'pri'}" type="button" data-elder="${p.elder ? 0 : 1}">${p.elder ? '關閉長輩模式' : '開啟長輩模式'}</button></div></div>
   <h3>這支手機是誰的</h3><div class="win"><p class="note" style="margin-top:0">記帳時預設由這個人付款；如果這位成員設成「只能看」，這支手機就不能修改資料。</p><select id="meSel" aria-label="這支手機是誰的"><option value="">（還沒選）</option>${members().map((m) => `<option value="${esc(m.id)}" ${m.id === p.me ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>`;
 }

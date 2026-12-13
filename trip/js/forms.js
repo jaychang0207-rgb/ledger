@@ -1,12 +1,12 @@
 // Edit forms for each kind of record, shared by every page that can add or edit it.
-import { put, del, days, members, st, focusIndex, loc, arr, byTime, itemsOn, STATUS, PRIORITY } from './store.js';
+import { put, del, days, members, member, st, focusIndex, loc, arr, byTime, itemsOn, STATUS, PRIORITY } from './store.js';
 import { openForm } from './ui.js';
 import { toast, dayLabel, ymd, md } from './util.js';
 import { KINDS } from './sprites.js';
 
 export const CATS = ['餐飲', '交通', '住宿', '門票', '購物', '伴手禮', '藥妝', '其他'];
-export const SECS = { flight: '機票・航班', hotel: '住宿', ticket: '票券・預約', doc: '證件・保險' };
-export const SECRPG = { flight: '傳送門', hotel: '旅店', ticket: '通行證', doc: '冒險者證件' };
+export const SECS = { flight: '航班', train: '鐵路・新幹線', pass: '交通票券', car: '租車', ic: 'IC 卡', hotel: '住宿', ticket: '票券・預約', doc: '證件・保險' };
+export const SECRPG = { flight: '飛空艇', train: '魔導列車', pass: '通行證', car: '坐騎', ic: '魔法卡', hotel: '旅店', ticket: '入場券', doc: '冒險者證件' };
 export const COLORS = ['#4a8cff', '#ff6b8a', '#ffd54a', '#72e38f', '#c58cff', '#ff9f43', '#5ee0e0', '#f2f2f2'];
 const dayOpts = () => days().map((d) => [d.date, `第${d.i + 1}天 ${dayLabel(d.date)}`]);
 const memberOpts = () => members().map((m) => [m.id, m.name]);
@@ -29,7 +29,7 @@ export function editEvent(e) {
     { k: 'mapUrl', l: 'Google Maps 連結（可直接貼上分享連結）', t: 'url' },
     [{ k: 'hours', l: '營業時間', ph: '9:00–16:30' }, { k: 'closedDays', l: '公休日', ph: '例：週一' }],
     { head: '門票與預約' },
-    [{ k: 'price', l: '價格／門票', ph: '大人 ¥500' }, { k: 'bookingRef', l: '預約代號' }],
+    [{ k: 'price', l: '價格／門票', ph: '大人 ¥500' }, { k: 'bookingRef', l: '預約代號 🔒' }],
     { k: 'bookingUrl', l: '購票／預約網址', t: 'url' },
     [{ k: 'estCost', l: '預估花費', t: 'number' }, { k: 'estCur', l: '幣別', opts: [['JPY', '日圓'], ['TWD', '台幣']] }],
     { head: '誰去、狀態' },
@@ -38,6 +38,7 @@ export function editEvent(e) {
     { k: 'rainPlanId', l: '雨天備案（下雨時改去哪）', opts: [['', '（沒有）'], ...others.map((x) => [x.id, `${x.date ? md(x.date) : '想去'}・${x.title}`])] },
     { head: '其他' },
     { k: 'note', l: '備註', area: 1, ph: '必吃、拍照點、注意事項' },
+    { k: 'cardId', l: '連到交通／住宿資料', opts: [['', '（沒有）'], ...arr('cards').filter((c) => ['flight', 'train', 'pass', 'car', 'hotel'].includes(c.sec)).map((c) => [c.id, `${SECS[c.sec]}・${c.title}`])] },
     { k: 'links', l: '參考連結（一行一個，https 開頭：部落格、官網、IG）', area: 1, rows: 2 },
   ], { estCur: 'JPY', status: 'confirmed', priority: 'must', memberIds: [], ...e, links: Array.isArray(e.links) ? e.links.join('\n') : (e.links || e.link || '') }, (o) => {
     if (o.seq == null) o.seq = Date.now();
@@ -99,12 +100,125 @@ export function newExpense() {
   editExpense({ date, amt: '', cat: '餐飲', title: '', payerId: meId || '', note: '' });
 }
 
+const L = (t) => `${t} 🔒`; // 🔒 = shared only encrypted (家庭密語)
+export const SECICON = { flight: 'plane', train: 'train', pass: 'ticket', car: 'car', ic: 'ic', hotel: 'bed', ticket: 'flag', doc: 'book' };
+export const AMENITIES = ['投幣洗衣機', '大浴場', '寄放行李', '停車場', '免費 Wi-Fi', '加濕器', '微波爐', '嬰兒床'];
+export const FARE = { reserved: '指定席', free: '自由席', pass: '用票券', ic: 'IC 卡' };
+export const PAY = { paid: '已付清', hotel: '到店付', deposit: '付了訂金' };
+const INTRO = '標 🔒 的欄位（訂位代號、地址、電話…）不會公開，要分享給家人請用「更多 → 家庭密語」加密。';
+
+/** The edit form for any card, by its kind. */
 export function editCard(c) {
-  const isNew = !c.id; const hotel = c.sec === 'hotel';
-  const f = [{ k: 'title', l: '標題', req: 1 }, { k: 'sec', l: '分類', opts: Object.entries(SECS) }];
-  if (hotel) f.push([{ k: 'checkIn', l: '入住日', t: 'date' }, { k: 'checkOut', l: '退房日', t: 'date' }], { k: 'nameJa', l: '飯店日文名稱（給司機看）' }, { k: 'addressJa', l: '日文地址（給司機看）' });
-  f.push({ k: 'lines', l: '內容（班機、地址、訂位代號…）', area: 1, rows: 4 }, { k: 'link', l: '連結（https://…，例如訂房確認信）', t: 'url' });
-  openForm(isNew ? '新增資訊' : '編輯資訊', f, c, (o) => { put('cards', o); toast('記錄完成！'); }, isNew ? null : () => { del('cards', c.id); toast('已刪除'); });
+  const isNew = !c.id; const f = FORMS[c.sec] || FORMS.ticket;
+  const fields = f(c); const defaults = DEFAULTS[c.sec] || {};
+  openForm(`${isNew ? '新增' : '編輯'}${SECS[c.sec] || '資訊'}`, fields, { ...defaults, ...c }, (o) => {
+    if (!o.title) o.title = autoTitle(o);
+    if (o.sec === 'pass' || o.sec === 'ic') o.memberIds = o.memberIds || [];
+    put('cards', o); toast('記錄完成！');
+  }, isNew ? null : () => { del('cards', c.id); toast('已刪除'); }, INTRO);
+}
+const DEFAULTS = { hotel: { checkInTime: '15:00', checkOutTime: '10:00', rooms: 1, paymentStatus: 'paid', costCur: 'TWD', amenities: [] }, ic: { lowThreshold: 1000, type: 'Suica' }, train: { fareType: 'reserved', purchased: false }, car: { fuelPolicy: '滿油還車' } };
+export function autoTitle(o) {
+  if (o.sec === 'flight') return [o.flightNo, o.from && o.to ? `${o.from} → ${o.to}` : ''].filter(Boolean).join(' ') || '航班';
+  if (o.sec === 'train') return o.fromStation && o.toStation ? `${o.fromStation} → ${o.toStation}` : '鐵路';
+  if (o.sec === 'ic') return `${member(o.memberId)?.name || ''}的 ${o.type || 'IC 卡'}`;
+  if (o.sec === 'car') return o.company || '租車';
+  return SECS[o.sec] || '資訊';
+}
+const seatFields = () => { const ms = members(); const out = []; for (let i = 0; i < ms.length; i += 2) out.push(ms.slice(i, i + 2).map((m) => ({ k: 'seat_' + m.id, l: L(`${m.name} 座位`), ph: '32A' }))); return out; };
+const FORMS = {
+  flight: () => [
+    { k: 'title', l: '名稱（空白會自動用航班號）', ph: '例：去程' },
+    [{ k: 'airline', l: '航空公司', ph: '星宇航空' }, { k: 'flightNo', l: '航班號', ph: 'JX838', req: 1 }],
+    { head: '出發（當地時間）' },
+    [{ k: 'from', l: '機場', ph: '桃園 TPE' }, { k: 'fromTerminal', l: '航廈', ph: 'T1' }],
+    [{ k: 'departDate', l: '日期', t: 'date', req: 1 }, { k: 'departTime', l: '起飛', t: 'time' }],
+    { head: '抵達（當地時間）' },
+    [{ k: 'to', l: '機場', ph: '名古屋中部 NGO' }, { k: 'toTerminal', l: '航廈' }],
+    [{ k: 'arriveDate', l: '日期', t: 'date' }, { k: 'arriveTime', l: '降落', t: 'time' }],
+    { head: '訂位與行李' },
+    [{ k: 'bookingRef', l: L('訂位代號') }, { k: 'checkInDeadline', l: '報到截止', t: 'time' }],
+    ...seatFields(),
+    { k: 'baggage', l: '行李額度', ph: '托運 23kg×2、手提 7kg' },
+    { k: 'link', l: '電子機票／航空公司連結', t: 'url' },
+    { k: 'note', l: '備註', area: 1, rows: 2 },
+  ],
+  train: () => [
+    [{ k: 'date', l: '日期', t: 'date', req: 1 }, { k: 'line', l: '路線／列車', ph: '北陸新幹線' }],
+    [{ k: 'fromStation', l: '出發站', req: 1, ph: '名古屋' }, { k: 'fromJa', l: '日文站名', ph: '名古屋駅' }],
+    [{ k: 'toStation', l: '到達站', req: 1, ph: '金澤' }, { k: 'toJa', l: '日文站名', ph: '金沢駅' }],
+    [{ k: 'departTime', l: '發車', t: 'time' }, { k: 'arriveTime', l: '抵達', t: 'time' }],
+    [{ k: 'trainNo', l: '車次', ph: 'しらさぎ 5号' }, { k: 'platform', l: '月台', ph: '12' }],
+    [{ k: 'car', l: '車廂', ph: '5 號車' }, { k: 'seats', l: '座位', ph: '8A–8D' }],
+    [{ k: 'fareType', l: '票種', opts: Object.entries(FARE) }, { k: 'fare', l: '票價（每人日圓）', t: 'number' }],
+    { k: 'purchased', l: '已經買票', check: 1 },
+    { k: 'transferNote', l: '轉乘說明', area: 1, rows: 2, ph: '例：敦賀站下車，同一層對面月台轉車，約 10 分鐘' },
+    { k: 'link', l: '時刻表／購票連結', t: 'url' },
+    { k: 'note', l: '備註', area: 1, rows: 2 },
+  ],
+  pass: () => [
+    { k: 'title', l: '票券名稱', req: 1, ph: '例：北陸地區鐵路周遊券' },
+    [{ k: 'validFrom', l: '開始', t: 'date' }, { k: 'validTo', l: '到期', t: 'date' }],
+    { k: 'coverage', l: '適用範圍', area: 1, rows: 2, ph: '可搭的路線、區間' },
+    [{ k: 'price', l: '價格（每人）', ph: '¥5,090' }, { k: 'activateDate', l: '啟用日', t: 'date' }],
+    { k: 'exchangePlace', l: '兌換地點', ph: '例：金澤站綠色窗口' },
+    { k: 'memberIds', l: '誰有這張票', multi: memberOpts() },
+    [{ k: 'bookingRef', l: L('訂單編號') }, { k: 'link', l: '說明／購買連結', t: 'url' }],
+    { k: 'note', l: '備註', area: 1, rows: 2 },
+  ],
+  car: () => [
+    [{ k: 'company', l: '租車公司', req: 1 }, { k: 'carType', l: '車型' }],
+    { k: 'pickupPlace', l: '取車地點' },
+    [{ k: 'pickupDate', l: '取車日', t: 'date', req: 1 }, { k: 'pickupTime', l: '時間', t: 'time' }],
+    { k: 'dropoffPlace', l: '還車地點' },
+    [{ k: 'dropoffDate', l: '還車日', t: 'date' }, { k: 'dropoffTime', l: '時間', t: 'time' }],
+    [{ k: 'bookingRef', l: L('預約編號') }, { k: 'emergencyPhone', l: L('緊急聯絡電話') }],
+    { k: 'insurance', l: '保險內容' },
+    [{ k: 'fuelPolicy', l: '加油規則' }, { k: 'etc', l: '有 ETC 卡', check: 1 }],
+    { k: 'note', l: '備註', area: 1, rows: 2 },
+  ],
+  ic: () => [
+    [{ k: 'memberId', l: '誰的卡', opts: memberOpts() }, { k: 'type', l: '種類', opts: ['Suica', 'ICOCA', 'manaca', 'PASMO', 'TOICA', '其他'] }],
+    [{ k: 'balance', l: '目前餘額（日圓）', t: 'number' }, { k: 'lowThreshold', l: '低於多少提醒', t: 'number' }],
+    { k: 'last4', l: L('卡號末四碼') },
+    { k: 'note', l: '備註' },
+  ],
+  hotel: () => [
+    { k: 'title', l: '中文名稱／簡稱', req: 1, ph: '例：名古屋飯店' },
+    { k: 'nameJa', l: L('日文名稱（給司機看）') },
+    { k: 'nameEn', l: L('英文名稱（對訂房網站）') },
+    { k: 'addressJa', l: L('日文地址') },
+    [{ k: 'postal', l: L('郵遞區號'), ph: '〒450-0002' }, { k: 'nearestStation', l: '最近車站・步行', ph: '名古屋站 步行 5 分' }],
+    { k: 'mapUrl', l: L('Google Maps 連結'), t: 'url' },
+    { head: '入住與退房' },
+    [{ k: 'checkIn', l: '入住日', t: 'date', req: 1 }, { k: 'checkInTime', l: '時間', t: 'time' }],
+    [{ k: 'checkOut', l: '退房日', t: 'date', req: 1 }, { k: 'checkOutTime', l: '時間', t: 'time' }],
+    { head: '訂房' },
+    [{ k: 'platform', l: '訂房平台', ph: 'Agoda、Booking.com、官網' }, { k: 'bookingRef', l: L('訂單編號') }],
+    [{ k: 'roomType', l: '房型', ph: '家庭房' }, { k: 'rooms', l: '房間數', t: 'number' }],
+    [{ k: 'guestsPerRoom', l: '每房人數', t: 'number' }, { k: 'freeCancelUntil', l: '免費取消期限', t: 'date' }],
+    [{ k: 'cost', l: '費用', t: 'number' }, { k: 'costCur', l: '幣別', opts: [['TWD', '台幣'], ['JPY', '日圓']] }],
+    { k: 'paymentStatus', l: '付款狀態', opts: Object.entries(PAY) },
+    { k: 'breakfast', l: '含早餐', check: 1 },
+    { k: 'breakfastInfo', l: '早餐時間與地點', ph: '6:30–10:00 2 樓餐廳' },
+    { head: '聯絡與設施' },
+    [{ k: 'phone', l: L('電話') }, { k: 'email', l: L('Email'), t: 'email' }],
+    { k: 'amenities', l: '設施', multi: AMENITIES.map((a) => [a, a]) },
+    { k: 'link', l: '訂房確認信／網址', t: 'url' },
+    { k: 'note', l: '備註', area: 1, rows: 2 },
+  ],
+  ticket: () => [{ k: 'title', l: '標題', req: 1 }, { k: 'sec', l: '分類', opts: [['ticket', SECS.ticket], ['doc', SECS.doc]] }, { k: 'lines', l: L('內容（集合時間、訂單編號…）'), area: 1, rows: 4 }, { k: 'link', l: '連結（https://…）', t: 'url' }],
+};
+FORMS.doc = FORMS.ticket;
+
+/** Quick balance update for an IC card. */
+export function editBalance(c) {
+  openForm(`更新餘額：${c.title}`, [{ k: 'balance', l: '目前餘額（日圓）', t: 'number', req: 1 }], c, (o) => { put('cards', o); toast(`餘額 ¥${Math.round(o.balance || 0).toLocaleString('zh-TW')}`); });
+}
+/** A hotel's cost as an expense record. */
+export function hotelToExpense(c) {
+  const r = +st.trip.defaultRate || 0; const jpy = c.costCur === 'TWD' && r ? Math.round(+c.cost / r) : +c.cost;
+  editExpense({ date: c.checkIn, amt: jpy || '', cat: '住宿', title: c.title, payerId: st.members[loc.prefs.me] ? loc.prefs.me : members()[0]?.id || '', note: c.costCur === 'TWD' ? `由台幣 ${c.cost} 換算` : '', cardId: c.id });
 }
 
 export function editMember(m) {
@@ -117,6 +231,6 @@ export function editMember(m) {
     [{ k: 'medications', l: '常用藥物' }, { k: 'bloodType', l: '血型', opts: ['', 'A', 'B', 'O', 'AB'] }],
     { k: 'phone', l: '手機號碼／LINE ID' },
   ], { color: COLORS[members().length % COLORS.length], role: 'editor', ...m }, (o) => { put('members', o); toast(isNew ? `${o.name} 加入了隊伍！` : '記錄完成！'); }, isNew ? null : () => { del('members', m.id); toast('成員已移除'); },
-  '電話、過敏、藥物這些個人資料只存在這支手機，不會放到網路上。');
+  '電話、過敏、藥物這些個人資料只存在這支手機；要分享給家人，請用「更多 → 家庭密語」加密後再放上網。');
 }
 

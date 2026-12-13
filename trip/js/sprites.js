@@ -28,6 +28,10 @@ export const SPR = {
   party: ['.d....d.', 'dkd..dkd', '.k....k.', 'bbb..rrr', '.b....r.', 'b.b..r.r', '........', '........'],
   gear: ['...ss...', '.s.ss.s.', '..ssss..', 'sss..sss', 'sss..sss', '..ssss..', '.s.ss.s.', '...ss...'],
   save: ['bbbbbbb.', 'bwwwwbbb', 'bwwwwbbb', 'bbbbbbbb', 'bllllllb', 'blddddlb', 'bllllllb', 'bbbbbbbb'],
+  key: ['..yyy...', '.y...y..', '.y...y..', '..yyy...', '...y....', '...yy...', '...y....', '...yy...'],
+  ticket: ['........', 'oyyyyyyo', 'yydyyyyy', 'yyyyyyyy', 'yydyyyyy', 'oyyyyyyo', '........', '........'],
+  car: ['........', '..rrrr..', '.rllllr.', 'rrrrrrrr', 'rwrrrrwr', 'rrrrrrrr', '.dd..dd.', '........'],
+  ic: ['........', 'gggggggg', 'gyyggggg', 'gyyggggg', 'gggggggg', 'gggwwwwg', 'gggggggg', '........'],
   sword: ['......ww', '.....www', '....www.', '.y.www..', '..yww...', '..ny....', '.n..y...', 'n.......'],
 };
 

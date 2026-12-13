@@ -1,5 +1,5 @@
 {
- "rev": 3,
+ "rev": 4,
  "updated": "2026-12-13",
  "trip": {
   "name": "日本家族大冒險",
@@ -114,7 +114,8 @@
    "kind": "交通",
    "note": "台灣時間。提早 2.5 小時到機場報到",
    "link": "",
-   "date": "2027-01-25"
+   "date": "2027-01-25",
+   "cardId": "k0"
   },
   {
    "id": "e1",
@@ -125,7 +126,8 @@
    "kind": "交通",
    "note": "日本時間。入境出示 Visit Japan Web QR code",
    "link": "",
-   "date": "2027-01-25"
+   "date": "2027-01-25",
+   "cardId": "t1"
   },
   {
    "id": "e2",
@@ -136,7 +138,8 @@
    "kind": "住宿",
    "note": "名古屋連住 4 晚（1/25–1/28）",
    "link": "",
-   "date": "2027-01-25"
+   "date": "2027-01-25",
+   "cardId": "k2"
   },
   {
    "id": "e3",
@@ -345,7 +348,8 @@
    "kind": "交通",
    "note": "特急しらさぎ到敦賀，轉北陸新幹線到金澤，約 2.5–3 小時",
    "link": "",
-   "date": "2027-01-29"
+   "date": "2027-01-29",
+   "cardId": "t2"
   },
   {
    "id": "e22",
@@ -356,7 +360,8 @@
    "kind": "住宿",
    "note": "金澤連住 3 晚（1/29–1/31）",
    "link": "",
-   "date": "2027-01-29"
+   "date": "2027-01-29",
+   "cardId": "k3"
   },
   {
    "id": "e23",
@@ -477,7 +482,8 @@
    "kind": "景點",
    "note": "從金澤搭車到高岡，轉 JR 冰見線到雨晴站。天氣好可以看到立山連峰",
    "link": "",
-   "date": "2027-01-31"
+   "date": "2027-01-31",
+   "cardId": "t3"
   },
   {
    "id": "e34",
@@ -543,7 +549,8 @@
    "kind": "交通",
    "note": "北陸新幹線到敦賀，轉特急 Thunderbird 到大阪，約 2.5 小時",
    "link": "",
-   "date": "2027-02-01"
+   "date": "2027-02-01",
+   "cardId": "t5"
   },
   {
    "id": "e40",
@@ -554,7 +561,8 @@
    "kind": "住宿",
    "note": "大阪住 1 晚（2/1）",
    "link": "",
-   "date": "2027-02-01"
+   "date": "2027-02-01",
+   "cardId": "k4"
   },
   {
    "id": "e41",
@@ -576,7 +584,8 @@
    "kind": "交通",
    "note": "起飛前 2.5 小時到機場",
    "link": "",
-   "date": "2027-02-02"
+   "date": "2027-02-02",
+   "cardId": "t6"
   },
   {
    "id": "e43",
@@ -587,7 +596,8 @@
    "kind": "交通",
    "note": "日本時間。出發機場請再確認",
    "link": "",
-   "date": "2027-02-02"
+   "date": "2027-02-02",
+   "cardId": "k1"
   },
   {
    "id": "e44",
@@ -604,65 +614,168 @@
  "cards": [
   {
    "sec": "flight",
-   "title": "去程 1/25（一）JX838",
-   "lines": "14:55 桃園（台灣時間）→ 18:30 名古屋中部（日本時間）\n訂位代號：",
-   "link": "",
-   "id": "k0"
+   "title": "去程 JX838",
+   "id": "k0",
+   "airline": "星宇航空",
+   "flightNo": "JX838",
+   "from": "桃園機場 TPE",
+   "to": "中部國際機場 NGO",
+   "departDate": "2027-01-25",
+   "departTime": "14:55",
+   "arriveDate": "2027-01-25",
+   "arriveTime": "18:30",
+   "note": "起飛是台灣時間、降落是日本時間（差 1 小時）。"
   },
   {
    "sec": "flight",
-   "title": "回程 2/2（二）JX823",
-   "lines": "14:00 大阪（日本時間）→ 16:20 桃園（台灣時間）\n訂位代號：",
-   "link": "",
-   "id": "k1"
+   "title": "回程 JX823",
+   "id": "k1",
+   "airline": "星宇航空",
+   "flightNo": "JX823",
+   "from": "關西國際機場 KIX",
+   "to": "桃園機場 TPE",
+   "departDate": "2027-02-02",
+   "departTime": "14:00",
+   "arriveDate": "2027-02-02",
+   "arriveTime": "16:20",
+   "note": "行程表只寫「大阪」，出發機場請再確認是不是關西機場。"
   },
   {
    "sec": "hotel",
-   "title": "名古屋・1/25–1/28（4 晚）",
-   "lines": "名稱：\n地址：\n訂房網站：\n備註：",
-   "link": "",
+   "title": "名古屋飯店",
    "id": "k2",
    "checkIn": "2027-01-25",
-   "checkOut": "2027-01-29"
+   "checkOut": "2027-01-29",
+   "rooms": 1,
+   "paymentStatus": "paid",
+   "costCur": "TWD",
+   "amenities": []
   },
   {
    "sec": "hotel",
-   "title": "金澤・1/29–1/31（3 晚）",
-   "lines": "名稱：\n地址：\n訂房網站：\n備註：",
-   "link": "",
+   "title": "金澤飯店",
    "id": "k3",
    "checkIn": "2027-01-29",
-   "checkOut": "2027-02-01"
+   "checkOut": "2027-02-01",
+   "rooms": 1,
+   "paymentStatus": "paid",
+   "costCur": "TWD",
+   "amenities": []
   },
   {
    "sec": "hotel",
-   "title": "大阪・2/1（1 晚）",
-   "lines": "名稱：\n地址：\n訂房網站：\n備註：",
-   "link": "",
+   "title": "大阪飯店",
    "id": "k4",
    "checkIn": "2027-02-01",
-   "checkOut": "2027-02-02"
+   "checkOut": "2027-02-02",
+   "rooms": 1,
+   "paymentStatus": "paid",
+   "costCur": "TWD",
+   "amenities": []
   },
   {
    "sec": "ticket",
    "title": "KLOOK 合掌村一日團・1/26",
    "lines": "訂單編號：\n集合時間：\n集合地點：",
-   "link": "",
    "id": "k5"
   },
   {
    "sec": "doc",
    "title": "護照",
    "lines": "有效期限需超過回國日\n號碼與到期日：",
-   "link": "",
    "id": "k6"
   },
   {
    "sec": "doc",
    "title": "旅遊平安險・不便險",
    "lines": "保險公司：\n保單號碼：\n海外救援專線：",
-   "link": "",
    "id": "k7"
+  },
+  {
+   "id": "t1",
+   "sec": "train",
+   "date": "2027-01-25",
+   "fromStation": "中部國際機場",
+   "fromJa": "中部国際空港駅",
+   "toStation": "名鐵名古屋",
+   "toJa": "名鉄名古屋駅",
+   "line": "名鐵 μSKY（ミュースカイ）",
+   "fareType": "reserved",
+   "purchased": false,
+   "note": "μSKY 要另買 μチケット（指定席），約 28 分。",
+   "title": "中部國際機場 → 名鐵名古屋"
+  },
+  {
+   "id": "t2",
+   "sec": "train",
+   "date": "2027-01-29",
+   "fromStation": "名古屋",
+   "fromJa": "名古屋駅",
+   "toStation": "金澤",
+   "toJa": "金沢駅",
+   "line": "特急しらさぎ → 北陸新幹線",
+   "fareType": "reserved",
+   "purchased": false,
+   "transferNote": "在敦賀站轉乘北陸新幹線（往金澤）。",
+   "note": "約 2.5–3 小時",
+   "title": "名古屋 → 金澤"
+  },
+  {
+   "id": "t3",
+   "sec": "train",
+   "date": "2027-01-31",
+   "fromStation": "金澤",
+   "fromJa": "金沢駅",
+   "toStation": "雨晴",
+   "toJa": "雨晴駅",
+   "line": "往高岡 → JR 冰見線",
+   "fareType": "free",
+   "purchased": false,
+   "transferNote": "在高岡站轉 JR 冰見線到雨晴站。",
+   "title": "金澤 → 雨晴"
+  },
+  {
+   "id": "t4",
+   "sec": "train",
+   "date": "2027-01-31",
+   "fromStation": "富山",
+   "fromJa": "富山駅",
+   "toStation": "金澤",
+   "toJa": "金沢駅",
+   "line": "北陸新幹線",
+   "fareType": "reserved",
+   "purchased": false,
+   "note": "富山玩完回金澤飯店",
+   "title": "富山 → 金澤"
+  },
+  {
+   "id": "t5",
+   "sec": "train",
+   "date": "2027-02-01",
+   "fromStation": "金澤",
+   "fromJa": "金沢駅",
+   "toStation": "大阪",
+   "toJa": "大阪駅",
+   "line": "北陸新幹線 → 特急サンダーバード",
+   "fareType": "reserved",
+   "purchased": false,
+   "transferNote": "在敦賀站轉乘特急 Thunderbird（往大阪）。",
+   "note": "約 2.5 小時",
+   "title": "金澤 → 大阪"
+  },
+  {
+   "id": "t6",
+   "sec": "train",
+   "date": "2027-02-02",
+   "fromStation": "大阪",
+   "fromJa": "大阪駅",
+   "toStation": "關西機場",
+   "toJa": "関西空港駅",
+   "line": "JR 關空快速／特急はるか",
+   "fareType": "free",
+   "purchased": false,
+   "note": "出發機場確認後再調整",
+   "title": "大阪 → 關西機場"
   }
  ],
  "checks": [

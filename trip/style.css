@@ -385,3 +385,22 @@ fieldset.multi .ck{color:var(--ink);font-size:15px}
 .lnk{color:var(--sky);font-size:14px}
 .moveto{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 .moveto select{flex:1;min-width:0}
+/* part 3: transport & lodging */
+.places.cl li{grid-template-columns:28px minmax(0,1fr)}
+.places.cl li.empty{display:block}
+.places.cl li > svg.ic:first-child{grid-column:auto}
+.cardline{display:grid;gap:2px;border:0;background:none;color:var(--ink);text-align:left;padding:0;cursor:pointer;font-size:16px;min-height:44px}
+.cardline b{font-weight:700}
+.remind{list-style:none;margin:0;padding:4px 14px}
+.remind li{border-bottom:2px dashed rgba(244,244,255,.25)}
+.remind li:last-child{border-bottom:0}
+.remind li.warn .linkish{color:#ffd0d0;font-weight:700}
+.remind .linkish::before{content:"！";color:var(--gold);font-weight:700}
+.gold{color:var(--gold)}
+.pre{white-space:pre-line}
+.blank{color:var(--mute)}
+form.pass{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+form.pass label{flex:1;display:grid;gap:4px;font-size:14px;color:var(--mute)}
+#packOut{font:12px/1.4 ui-monospace,monospace;margin-top:10px;word-break:break-all}
+.tips p{margin:0 0 8px}
+.inn .linkbtn{display:block}
