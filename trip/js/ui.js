@@ -12,6 +12,7 @@ function control(f, v) {
   }
   if (f.colors) return `<fieldset class="swatches"><legend>${lab}</legend>${f.colors.map((c) => `<label class="sw"><input type="radio" name="${id}" value="${c}" ${c === v ? 'checked' : ''}><span style="background:${c}"></span></label>`).join('')}</fieldset>`;
   if (f.multi) { const set = new Set(v || []); return `<fieldset class="multi"><legend>${lab}</legend>${f.multi.map(([val, name]) => `<label class="ck"><input type="checkbox" name="${id}" value="${esc(val)}" ${set.has(val) ? 'checked' : ''}><span>${esc(name)}</span></label>`).join('')}</fieldset>`; }
+  if (f.photo) return `<div class="photo"><span class="plab">${lab}</span><img id="${id}_img" alt="收據照片" ${v ? `src="${esc(v)}"` : 'hidden'}><input type="hidden" id="${id}" value="${esc(v || '')}"><div class="row"><label class="btn sm">拍照／選照片<input type="file" accept="image/*" data-photo="${f.k}" hidden></label><button type="button" class="btn sm" data-photorm="${f.k}" ${v ? '' : 'hidden'}>移除照片</button></div></div>`;
   if (f.check) return `<label class="ck"><input id="${id}" type="checkbox" ${v ? 'checked' : ''}><span>${lab}</span></label>`;
   if (f.area) return `<label>${lab}<textarea id="${id}" rows="${f.rows || 3}" placeholder="${esc(f.ph || '')}">${esc(v)}</textarea></label>`;
   const t = f.t || 'text';
@@ -46,6 +47,17 @@ export function initDialog() {
     if (b.dataset.arm) { delete b.dataset.arm; b.textContent = '刪除'; const d = onDel; $('dlg').close(); d && d(); }
     else { b.dataset.arm = 1; b.textContent = '再按一次確認刪除'; }
   };
+  // receipt photos: shrink to at most 1000px JPEG before keeping them on the phone
+  $('dlgBody').addEventListener('change', async (e) => {
+    const k = e.target.dataset?.photo; const file = e.target.files?.[0]; if (!k || !file) return;
+    try {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+      const sc = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight)); const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+      const url = c.toDataURL('image/jpeg', 0.6); $('f_' + k).value = url; $('f_' + k + '_img').src = url; $('f_' + k + '_img').hidden = false; document.querySelector(`[data-photorm="${k}"]`).hidden = false;
+    } catch { /* not an image */ }
+  });
+  $('dlgBody').addEventListener('click', (e) => { const k = e.target.dataset?.photorm; if (!k) return; $('f_' + k).value = ''; $('f_' + k + '_img').hidden = true; e.target.hidden = true; });
   $('dlg').addEventListener('close', () => { delete $('dlgDel').dataset.arm; $('dlgDel').textContent = '刪除'; });
   $('sheet').addEventListener('click', (e) => { if (e.target.closest('[data-sheetclose]') || e.target === $('sheet')) $('sheet').close(); });
   $('big').addEventListener('click', (e) => { if (e.target.closest('[data-bigclose]') || e.target === $('big')) $('big').close(); });

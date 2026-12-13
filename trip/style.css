@@ -462,3 +462,33 @@ dialog.convo::backdrop{background:var(--bg)}
 .convo .cv-reply{font-size:clamp(22px,6vw,30px);line-height:1.4;min-height:2.6em}
 .convo .cv-reply b{color:var(--gold)}
 .convo .us .row{margin-top:0}
+/* part 6: money */
+.sum .over b,.sum .over small{color:#ffb3b3}
+.mt{display:block;height:14px;background:#0b1040;border:2px solid var(--frame);border-radius:3px;overflow:hidden}
+.mt i{display:block;height:100%;background:var(--gold);border-radius:0 2px 2px 0}
+.mt i.over{background:repeating-linear-gradient(135deg,var(--hp) 0 6px,#b83a3a 6px 10px)}
+.meters{list-style:none;margin:0;padding:6px 14px}
+.meters li{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;align-items:center;min-height:36px}
+.meters li.now .mn{color:var(--gold);font-weight:700}
+.meters .mn{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meters .mv{font-size:14px;text-align:right;white-space:nowrap}
+.meters .mv small{display:block;color:var(--mute);font-size:12px}
+.meters.cat .mv small{display:inline;margin-left:4px}
+.meters li.empty{display:block;text-align:center;padding:14px 0}
+.budget .bt{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:15px}
+.cashlog{list-style:none;margin:8px 0 0;padding:0}
+.cashlog .linkish{font-size:14px;padding:4px 0;min-height:36px}
+.qexp{display:grid;gap:12px}
+.qexp h3{margin:0}
+.qamt{display:flex;gap:8px}
+.qamt input{font-size:28px;font-weight:700;min-height:60px}
+.qcur{flex:none;width:72px;border:2px solid var(--gold);background:#1b2268;color:var(--gold);border-radius:6px;font:20px "Cubic 11",sans-serif;cursor:pointer}
+.qcats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.qcats .btn{padding:12px 4px;min-height:52px;justify-content:center}
+.photo{display:grid;gap:6px}
+.photo .plab{font-size:14px;color:var(--mute)}
+.photo img{max-width:100%;max-height:240px;object-fit:contain;border:2px solid var(--frame);border-radius:6px;background:#0b1040}
+.photo .row{margin-top:0}
+.qcats .btn{font-size:14px;letter-spacing:0;white-space:nowrap}
+.qamt input{appearance:textfield}
+.qamt input::-webkit-inner-spin-button,.qamt input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
