@@ -1,6 +1,6 @@
 // Offline cache. Bump VERSION whenever any app-shell file below changes.
 // The shared itinerary (data/trip.json) is fetched network-first and falls back to the cached copy offline.
-const VERSION = "trip-v4";
+const VERSION = "trip-v5";
 const SHELL = [
   "./",
   "./index.html",

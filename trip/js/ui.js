@@ -11,6 +11,7 @@ function control(f, v) {
     return `<label>${lab}<select id="${id}">${opts}</select></label>`;
   }
   if (f.colors) return `<fieldset class="swatches"><legend>${lab}</legend>${f.colors.map((c) => `<label class="sw"><input type="radio" name="${id}" value="${c}" ${c === v ? 'checked' : ''}><span style="background:${c}"></span></label>`).join('')}</fieldset>`;
+  if (f.multi) { const set = new Set(v || []); return `<fieldset class="multi"><legend>${lab}</legend>${f.multi.map(([val, name]) => `<label class="ck"><input type="checkbox" name="${id}" value="${esc(val)}" ${set.has(val) ? 'checked' : ''}><span>${esc(name)}</span></label>`).join('')}</fieldset>`; }
   if (f.check) return `<label class="ck"><input id="${id}" type="checkbox" ${v ? 'checked' : ''}><span>${lab}</span></label>`;
   if (f.area) return `<label>${lab}<textarea id="${id}" rows="${f.rows || 3}" placeholder="${esc(f.ph || '')}">${esc(v)}</textarea></label>`;
   const t = f.t || 'text';
@@ -18,6 +19,7 @@ function control(f, v) {
 }
 function read(f) {
   if (f.colors) { const c = document.querySelector(`input[name="f_${f.k}"]:checked`); return c ? c.value : ''; }
+  if (f.multi) return [...document.querySelectorAll(`input[name="f_${f.k}"]:checked`)].map((x) => x.value);
   const el = $('f_' + f.k); if (f.check) return el.checked;
   let v = el.value; if (f.t === 'number' || f.num) v = v === '' ? '' : +v; return v;
 }
@@ -45,6 +47,7 @@ export function initDialog() {
     else { b.dataset.arm = 1; b.textContent = '再按一次確認刪除'; }
   };
   $('dlg').addEventListener('close', () => { delete $('dlgDel').dataset.arm; $('dlgDel').textContent = '刪除'; });
+  $('sheet').addEventListener('click', (e) => { if (e.target.closest('[data-sheetclose]') || e.target === $('sheet')) $('sheet').close(); });
   $('big').addEventListener('click', (e) => { if (e.target.closest('[data-bigclose]') || e.target === $('big')) $('big').close(); });
 }
 
@@ -66,3 +69,7 @@ export function speak(text) {
   const u = new SpeechSynthesisUtterance(text.replace(/_{2,}/g, '')); u.lang = 'ja-JP'; u.rate = 0.9; if (jaVoice) u.voice = jaVoice;
   speechSynthesis.speak(u); return true;
 }
+
+/** Read-only detail sheet; html is built by the caller from escaped values. */
+export function showSheet(html) { $('sheetBody').innerHTML = html; if (!$('sheet').open) $('sheet').showModal(); }
+export function closeSheet() { if ($('sheet').open) $('sheet').close(); }

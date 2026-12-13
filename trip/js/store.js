@@ -152,7 +152,7 @@ export const dayIndex = (date) => days().findIndex((d) => d.date === date);
 export function todayIndex() { return diffDays(st.trip.startDate, ymd()); }
 /** The day the app should focus on: today during the trip, day 1 before it, the last day after. */
 export function focusIndex() { const k = todayIndex(); const n = days().length; return k < 0 ? 0 : k >= n ? n - 1 : k; }
-export const itemsOn = (date) => arr('events').filter((e) => e.date === date).sort(byTime);
+export const itemsOn = (date) => (date ? arr('events').filter((e) => e.date === date).sort(byTime) : []);
 export function byTime(a, b) {
   if (a.time && b.time && a.time !== b.time) return a.time.localeCompare(b.time);
   return (a.seq ?? 1e15) - (b.seq ?? 1e15);
@@ -161,3 +161,31 @@ export function lodgingFor(date) {
   return arr('cards').find((c) => c.sec === 'hotel' && c.checkIn && c.checkOut && date >= c.checkIn && date < c.checkOut) || null;
 }
 export const tripDate = (s) => parseDate(s);
+
+// ---------- itinerary helpers (part 2) ----------
+export const STATUS = { idea: '想去', confirmed: '已確定', booked: '已預約', done: '已完成', cancelled: '取消' };
+export const PRIORITY = { must: '必去', optional: '有空再去' };
+/** Items not yet put on a day (想去清單). */
+export const ideas = () => arr('events').filter((e) => !e.date).sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
+/** What to hand Google Maps for an item: Japanese address first, then place name, then title. */
+export const placeQuery = (e) => (e && (e.addressJa || e.place || e.nameJa)) || '';
+export const isDone = (e) => !!loc.cleared[e.id] || e.status === 'done';
+const toMin = (t) => { const [h, m] = String(t).split(':').map(Number); return h * 60 + (m || 0); };
+/** Warnings for one day: overlapping times, and visits on a listed closing day. */
+export function dayWarnings(date) {
+  const out = {}; const add = (id, w) => { (out[id] = out[id] || []).push(w); };
+  const list = itemsOn(date).filter((e) => e.status !== 'cancelled' && e.time && !e.timeTbd);
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const a = list[i], b = list[j]; const ae = a.endTime ? toMin(a.endTime) : toMin(a.time) + 1, be = b.endTime ? toMin(b.endTime) : toMin(b.time) + 1;
+    if (toMin(a.time) < be && toMin(b.time) < ae) { add(a.id, `和「${b.title}」時間重疊`); add(b.id, `和「${a.title}」時間重疊`); }
+  }
+  const wd = parseDate(date).getDay(); const zh = '日一二三四五六'[wd], jp = '日月火水木金土'[wd];
+  itemsOn(date).forEach((e) => {
+    const c = String(e.closedDays || ''); if (!c || e.status === 'cancelled') return;
+    const re = new RegExp(`(週|周|星期|禮拜)${zh}|${jp}曜`);
+    if (re.test(c)) add(e.id, `這天（星期${zh}）可能是公休日`);
+  });
+  return out;
+}
+/** Re-number seq so items keep the given order. */
+export function reorder(list) { list.forEach((e, i) => { loc.edits.events[e.id] = { ...(loc.edits.events[e.id] || e), seq: i * 10 }; }); save(); build(); emit(); }
