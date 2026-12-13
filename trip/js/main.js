@@ -9,7 +9,7 @@ import { seal, collect } from './secret.js';
 import { ui } from './state.js';
 import { renderToday } from './views/today.js';
 import { renderPlan, itemSheet } from './views/plan.js';
-import { renderPlaces } from './views/places.js';
+import { renderMap, setNewAt, focusPlace, closeMapCard, locate } from './views/map.js';
 import { renderTalk, PHRASES } from './views/talk.js';
 import { renderMore, PAGES } from './views/more.js';
 
@@ -56,7 +56,7 @@ function render() {
   renderHeader(); renderStatus();
   if (view === 'today') renderToday();
   if (view === 'plan') renderPlan();
-  if (view === 'map') renderPlaces();
+  if (view === 'map') renderMap();
   if (view === 'talk') renderTalk();
   if (view === 'more') renderMore(sub);
   renderFab();
@@ -118,10 +118,16 @@ function showDriver(id) {
 
 // ---------- clicks ----------
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-d],[data-go],[data-id],[data-item],[data-cs],[data-bal],[data-hcost],[data-staff],[data-pm],[data-copytext],[data-showitem],[data-edititem],[data-cost],[data-dup],[data-up],[data-down],[data-clr],[data-editday],[data-card],[data-newcard],[data-driver],[data-exp],[data-ef],[data-ls],[data-rm],[data-mapf],[data-talk],[data-say],[data-show],[data-copy],[data-quick],[data-member],[data-newmember],[data-edittrip],[data-font],[data-elder]');
+  const t = e.target.closest('[data-mapk],[data-locate],[data-mapgo],[data-pick],[data-pickcancel],[data-mapclose],[data-d],[data-go],[data-id],[data-item],[data-cs],[data-bal],[data-hcost],[data-staff],[data-pm],[data-copytext],[data-showitem],[data-edititem],[data-cost],[data-dup],[data-up],[data-down],[data-clr],[data-editday],[data-card],[data-newcard],[data-driver],[data-exp],[data-ef],[data-ls],[data-rm],[data-mapf],[data-talk],[data-say],[data-show],[data-copy],[data-quick],[data-member],[data-newmember],[data-edittrip],[data-font],[data-elder]');
   if (!t) return; const d = t.dataset; const ro = S.readOnly();
   if (d.d != null) { ui.cur = +d.d; ui.planMode = 'day'; if (view !== 'plan') location.hash = 'plan'; else { render(); scrollTo(0, 0); } return; }
   if (d.pm) { ui.planMode = d.pm; render(); return; }
+  if (d.mapk) { ui.mapK = d.mapk; render(); return; }
+  if (d.locate != null) return locate(render);
+  if (d.mapgo) return focusPlace(d.mapgo);
+  if (d.mapclose != null) return closeMapCard();
+  if (d.pickcancel != null) { ui.pick = null; render(); return; }
+  if (d.pick && !ro) { const [col, id] = d.pick.split(':'); const o = S.st[col]?.[id]; if (!o) return; closeSheet(); ui.pick = { col, id }; const di = S.dayIndex(o.date || o.checkIn); if (di >= 0) { ui.cur = di; ui.mapF = 'day'; } else ui.mapF = 'all'; if (view !== 'map') location.hash = 'map'; else { render(); scrollTo({ top: 0, behavior: 'smooth' }); } toast('點一下地圖設定位置'); return; }
   if (d.item) return openItem(d.item);
   if (d.cs) return openCard(d.cs);
   if (d.staff) { const c = S.st.cards[d.staff]; if (c) { closeSheet(); showStaff(c); } return; }
@@ -252,6 +258,8 @@ if ('serviceWorker' in navigator) {
   }).catch(() => {});
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+setNewAt((lat, lng) => editEvent({ date: ui.mapF === 'all' ? '' : S.days()[ui.cur]?.date || '', kind: '景點', title: '', place: '', note: '', lat, lng }));
 
 // ---------- boot ----------
 initDialog();

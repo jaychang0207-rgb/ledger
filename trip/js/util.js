@@ -47,3 +47,17 @@ export function armed(btn, label, confirmLabel, action) {
     delete btn.dataset.arm; btn.textContent = label; action();
   };
 }
+
+/** Coordinates from "35.18, 136.89" or a Google Maps URL (@lat,lng · q=lat,lng · !3dlat!4dlng). */
+export function parseLL(s) {
+  s = String(s || ''); const pats = [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /@(-?\d+\.\d+),(-?\d+\.\d+)/, /[?&](?:q|query|ll|destination)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i, /^\s*(-?\d+\.\d+)\s*[,，]\s*(-?\d+\.\d+)\s*$/];
+  for (const p of pats) { const m = s.match(p); if (m) { const lat = +m[1], lng = +m[2]; if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng }; } }
+  return null;
+}
+/** Distance in metres between two {lat, lng}. */
+export function distM(a, b) {
+  const R = 6371e3, r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+export const distText = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} 公尺` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} 公里`);

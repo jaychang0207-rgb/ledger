@@ -1,7 +1,11 @@
 // Edit forms for each kind of record, shared by every page that can add or edit it.
 import { put, del, days, members, member, st, focusIndex, loc, arr, byTime, itemsOn, STATUS, PRIORITY } from './store.js';
 import { openForm } from './ui.js';
-import { toast, dayLabel, ymd, md } from './util.js';
+import { toast, dayLabel, ymd, md, parseLL } from './util.js';
+
+const llText = (o) => (o.lat !== undefined && o.lat !== '' && o.lng !== undefined ? `${o.lat}, ${o.lng}` : '');
+/** Turn the form's 地圖位置 text (or a Google Maps URL with coordinates) into lat/lng. */
+function setLL(o) { const t = String(o.ll || '').trim(); delete o.ll; const p = parseLL(t) || (!t ? parseLL(o.mapUrl) : null); if (p) { o.lat = p.lat; o.lng = p.lng; } else if (!t) { o.lat = ''; o.lng = ''; } else toast('看不懂地圖位置，請寫成「緯度, 經度」'); }
 import { KINDS } from './sprites.js';
 
 export const CATS = ['餐飲', '交通', '住宿', '門票', '購物', '伴手禮', '藥妝', '其他'];
@@ -27,6 +31,7 @@ export function editEvent(e) {
     { k: 'place', l: '地點名稱', ph: '例：名古屋城' },
     { k: 'addressJa', l: '日文地址（導航優先用這個）' },
     { k: 'mapUrl', l: 'Google Maps 連結（可直接貼上分享連結）', t: 'url' },
+    { k: 'll', l: '地圖位置（緯度, 經度；可空白，或到地圖頁點選）', ph: '35.1856, 136.8992' },
     [{ k: 'hours', l: '營業時間', ph: '9:00–16:30' }, { k: 'closedDays', l: '公休日', ph: '例：週一' }],
     { head: '門票與預約' },
     [{ k: 'price', l: '價格／門票', ph: '大人 ¥500' }, { k: 'bookingRef', l: '預約代號 🔒' }],
@@ -40,7 +45,8 @@ export function editEvent(e) {
     { k: 'note', l: '備註', area: 1, ph: '必吃、拍照點、注意事項' },
     { k: 'cardId', l: '連到交通／住宿資料', opts: [['', '（沒有）'], ...arr('cards').filter((c) => ['flight', 'train', 'pass', 'car', 'hotel'].includes(c.sec)).map((c) => [c.id, `${SECS[c.sec]}・${c.title}`])] },
     { k: 'links', l: '參考連結（一行一個，https 開頭：部落格、官網、IG）', area: 1, rows: 2 },
-  ], { estCur: 'JPY', status: 'confirmed', priority: 'must', memberIds: [], ...e, links: Array.isArray(e.links) ? e.links.join('\n') : (e.links || e.link || '') }, (o) => {
+  ], { estCur: 'JPY', status: 'confirmed', priority: 'must', memberIds: [], ...e, links: Array.isArray(e.links) ? e.links.join('\n') : (e.links || e.link || ''), ll: llText(e) }, (o) => {
+    setLL(o);
     if (o.seq == null) o.seq = Date.now();
     o.links = String(o.links || '').split(/\s+/).filter((u) => /^https:\/\//.test(u)); o.link = '';
     put('events', o); toast(isNew ? '接到新任務！' : '記錄完成！');
@@ -111,7 +117,8 @@ const INTRO = '標 🔒 的欄位（訂位代號、地址、電話…）不會�
 export function editCard(c) {
   const isNew = !c.id; const f = FORMS[c.sec] || FORMS.ticket;
   const fields = f(c); const defaults = DEFAULTS[c.sec] || {};
-  openForm(`${isNew ? '新增' : '編輯'}${SECS[c.sec] || '資訊'}`, fields, { ...defaults, ...c }, (o) => {
+  openForm(`${isNew ? '新增' : '編輯'}${SECS[c.sec] || '資訊'}`, fields, { ...defaults, ...c, ll: llText(c) }, (o) => {
+    if (c.sec === 'hotel') setLL(o); else delete o.ll;
     if (!o.title) o.title = autoTitle(o);
     if (o.sec === 'pass' || o.sec === 'ic') o.memberIds = o.memberIds || [];
     put('cards', o); toast('記錄完成！');
@@ -190,6 +197,7 @@ const FORMS = {
     { k: 'addressJa', l: L('日文地址') },
     [{ k: 'postal', l: L('郵遞區號'), ph: '〒450-0002' }, { k: 'nearestStation', l: '最近車站・步行', ph: '名古屋站 步行 5 分' }],
     { k: 'mapUrl', l: L('Google Maps 連結'), t: 'url' },
+    { k: 'll', l: L('地圖位置（緯度, 經度）'), ph: '35.17, 136.88' },
     { head: '入住與退房' },
     [{ k: 'checkIn', l: '入住日', t: 'date', req: 1 }, { k: 'checkInTime', l: '時間', t: 'time' }],
     [{ k: 'checkOut', l: '退房日', t: 'date', req: 1 }, { k: 'checkOutTime', l: '時間', t: 'time' }],

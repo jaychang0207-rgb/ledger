@@ -404,3 +404,32 @@ form.pass label{flex:1;display:grid;gap:4px;font-size:14px;color:var(--mute)}
 #packOut{font:12px/1.4 ui-monospace,monospace;margin-top:10px;word-break:break-all}
 .tips p{margin:0 0 8px}
 .inn .linkbtn{display:block}
+/* part 4: map */
+.mapbox{position:relative;margin-top:10px}
+#lmap{height:min(58vh,520px);border:3px solid var(--frame);border-radius:8px;box-shadow:0 0 0 3px var(--edge);background:#cfd8e3;z-index:0}
+#lmap .empty{padding:40px 16px;color:#333}
+.leaflet-container{font:13px "Noto Sans TC",sans-serif}
+.leaflet-control-attribution{font-size:10px}
+.mpin{width:26px;height:26px;display:grid;place-items:center;background:var(--c);color:#14123a;font:13px/1 "Cubic 11",sans-serif;border:3px solid #14123a;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.mpin{font-weight:700}
+.mpin.idea{border-style:dashed;opacity:.85}
+.mpin span{transform:rotate(45deg);display:block}
+.mapcard{position:absolute;left:8px;right:8px;bottom:8px;z-index:500;margin:0;padding:12px 14px}
+.mc-h{display:grid;grid-template-columns:40px minmax(0,1fr) 36px;gap:10px;align-items:start}
+.mc-h b{font-size:16px}
+.mc-h .ja{display:block;font-size:14px;color:#e8eaff}
+.mc-h .num{margin-right:6px}
+.mc-h .x{border:0;background:none;color:var(--ink);font-size:24px;line-height:1;cursor:pointer;min-height:36px}
+.mapcard .row{margin-top:8px}
+.kf{margin:0 0 4px}
+.kf .chip{cursor:pointer;font-size:13px;padding:4px 10px;min-height:32px;border-color:var(--c,#fff);color:var(--c,#fff)}
+.kf .chip.on{background:var(--c,#fff);color:#14123a}
+.kf .chip.me{--c:#bfe3ff}
+.pickbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 0;padding:8px 12px;border:2px solid var(--gold);border-radius:6px;background:rgba(255,213,74,.15);color:var(--gold);font-size:14px;font-weight:700}
+.mlist li{grid-template-columns:28px minmax(0,1fr) auto;align-items:center}
+.mlist li > svg.ic:first-child{grid-column:auto}
+.mlist .num{display:inline-grid;place-items:center;width:26px;height:26px;background:var(--gold);color:#14123a;border-radius:4px;font-size:13px}
+.mlist .dot{width:14px;height:14px;border-radius:50%;background:var(--c);justify-self:center;border:2px solid #14123a}
+.mlist .linkish{padding:2px 0;min-height:32px}
+.mlist .linkbtn{display:block}
+.seg button:disabled{opacity:.35}

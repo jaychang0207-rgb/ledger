@@ -4,7 +4,7 @@
 
 /** Fields that are kept out of the public file and shared only encrypted. */
 export const SECRET = {
-  cards: ['bookingRef', 'nameJa', 'nameEn', 'addressJa', 'postal', 'mapUrl', 'phone', 'email', 'last4', 'emergencyPhone', 'lines'],
+  cards: ['bookingRef', 'nameJa', 'nameEn', 'addressJa', 'postal', 'mapUrl', 'phone', 'email', 'last4', 'emergencyPhone', 'lines', 'lat', 'lng'],
   members: ['phone', 'allergies', 'medications', 'bloodType', 'romanName'],
   events: ['bookingRef'],
 };
