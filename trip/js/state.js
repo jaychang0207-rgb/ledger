@@ -1,0 +1,2 @@
+// What the person is looking at right now (not saved).
+export const ui = { cur: 0, list: 'pack', expF: 'all', mapF: 'day', talkCat: '全部' };

@@ -1,0 +1,224 @@
+// App entry: routing, header, map band, floating + button, search, and all click handling.
+import * as S from './store.js';
+import { $, esc, dayLabel, toast, copyText, saveFile, ymd, armed, md } from './util.js';
+import { icon, pix, drawScene, dayIcon, memberSprite } from './sprites.js';
+import { initDialog, openForm, showBig, speak } from './ui.js';
+import { editEvent, newEvent, editDay, editExpense, newExpense, editCard, editMember, SECS } from './forms.js';
+import { ui } from './state.js';
+import { renderToday } from './views/today.js';
+import { renderPlan } from './views/plan.js';
+import { renderPlaces } from './views/places.js';
+import { renderTalk, PHRASES } from './views/talk.js';
+import { renderMore, PAGES } from './views/more.js';
+
+const TABS = ['today', 'plan', 'map', 'talk', 'more'];
+let view = 'today', sub = '';
+
+// ---------- routing ----------
+function parseHash() {
+  const h = location.hash.slice(1);
+  const [v, s] = h.startsWith('more-') ? ['more', h.slice(5)] : [h, ''];
+  view = TABS.includes(v) ? v : 'today'; sub = s;
+  if (S.loc.prefs.elder && (view === 'plan' || view === 'map')) view = 'today';
+}
+function applyView() {
+  TABS.forEach((t) => $('v-' + t).classList.toggle('on', t === view));
+  document.querySelectorAll('#tabs a').forEach((a) => { const on = a.dataset.v === view; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('world').hidden = !(view === 'today' || view === 'plan');
+  renderFab();
+}
+window.addEventListener('hashchange', () => { parseHash(); applyView(); render(); scrollTo(0, 0); });
+
+// ---------- render ----------
+function renderHeader() {
+  const ds = S.days(); const n = ds.length; const k = S.todayIndex();
+  $('tripName').textContent = S.st.trip.name || '旅行';
+  $('dayChip').textContent = k < 0 ? `出發倒數 ${-k} 天` : k < n ? `Day ${k + 1}／${n}` : '旅程結束';
+  $('cd').innerHTML = k < 0 ? `<span>冒險開始倒數</span><b>${-k}</b><span>天</span>` : k < n ? `<span>冒險第</span><b>${k + 1}</b><span>天／${n}</span>` : '<span>冒險完成！歡迎回家</span>';
+  const party = S.members().slice(0, 4).map((m) => memberSprite(m, 'hero')).join('');
+  const sel = view === 'today' ? S.focusIndex() : ui.cur;
+  $('route').innerHTML = ds.map((d, i) => `<button type="button" data-d="${i}" class="${i === sel ? 'on' : ''}" aria-label="第${i + 1}關 ${dayLabel(d.date)} ${esc(d.city || '')}">${i === sel ? `<span class="party">${party || icon('hero', 'hero')}</span>` : ''}<i>${icon(dayIcon(d, i, n))}</i><span class="dl">${md(d.date)}</span></button>`).join('');
+  $('route').classList.toggle('dense', n > 10);
+}
+let netOk = navigator.onLine;
+function renderStatus() {
+  const s = $('status');
+  s.textContent = netOk ? '● 已存在本機' : '○ 離線中・照常可用';
+  s.className = 'status ' + (netOk ? 'ok' : 'off');
+}
+function render() {
+  if (ui.cur >= S.days().length) ui.cur = S.days().length - 1;
+  document.documentElement.dataset.fs = S.loc.prefs.elder ? 'xl' : S.loc.prefs.font || 'm';
+  document.body.classList.toggle('elder', !!S.loc.prefs.elder);
+  document.body.classList.toggle('ro', S.readOnly());
+  renderHeader(); renderStatus();
+  if (view === 'today') renderToday();
+  if (view === 'plan') renderPlan();
+  if (view === 'map') renderPlaces();
+  if (view === 'talk') renderTalk();
+  if (view === 'more') renderMore(sub);
+  renderFab();
+  requestAnimationFrame(sceneNow);
+}
+S.onChange(render);
+
+// ---------- map band ----------
+function sceneNow() { if ($('world').hidden) return; const r = $('route').getBoundingClientRect(), w = $('world').getBoundingClientRect(); drawScene($('scene'), r.top - w.top + 6); }
+const sceneRO = new ResizeObserver(() => sceneNow());
+sceneRO.observe($('world'));
+
+// ---------- floating + ----------
+function fabAction() {
+  if (S.readOnly()) return null;
+  if (view === 'plan' || view === 'map') return ['新增任務', () => newEvent(S.days()[ui.cur]?.date)];
+  if (view === 'more' && sub === 'list') return ['新增項目', () => $('qaText')?.focus()];
+  if (view === 'more' && sub === 'info') return ['新增資訊', () => editCard({ sec: 'ticket', title: '', lines: '', link: '' })];
+  if (view === 'more' && sub === 'party') return ['新增成員', () => editMember({})];
+  if (view === 'talk') return null;
+  return ['記一筆帳', newExpense];
+}
+function renderFab() { const a = fabAction(); $('fab').hidden = !a; if (a) { $('fabLabel').textContent = a[0]; $('fab').setAttribute('aria-label', a[0]); } }
+$('fab').onclick = () => { const a = fabAction(); a && a[1](); };
+
+// ---------- search ----------
+function search(q) {
+  q = q.trim().toLowerCase(); if (!q) return [];
+  const hit = (...xs) => xs.some((x) => String(x || '').toLowerCase().includes(q));
+  const out = [];
+  S.arr('events').forEach((e) => { if (hit(e.title, e.place, e.note)) out.push({ t: e.title, s: `行程・${dayLabel(e.date)} ${e.time || ''} ${e.place || ''}`, go: () => { ui.cur = Math.max(0, S.dayIndex(e.date)); location.hash = 'plan'; render(); } }); });
+  S.arr('cards').forEach((c) => { if (hit(c.title, c.lines, c.nameJa, c.addressJa)) out.push({ t: c.title, s: `冒險手冊・${SECS[c.sec] || ''}`, go: () => { location.hash = 'more-info'; } }); });
+  Object.values(S.st.expenses).forEach((x) => { if (hit(x.title, x.note, x.cat)) out.push({ t: `${x.title} ¥${Math.round(x.amt || 0).toLocaleString('zh-TW')}`, s: `花費・${x.date ? dayLabel(x.date) : ''}`, go: () => { location.hash = 'more-money'; } }); });
+  S.arr('checks').forEach((c) => { if (hit(c.text, c.group)) out.push({ t: c.text, s: c.list === 'pack' ? '行李清單' : '購物清單', go: () => { ui.list = c.list; location.hash = 'more-list'; render(); } }); });
+  PHRASES.forEach((p, i) => { if (hit(p[1], p[2], p[3])) out.push({ t: p[1], s: `常用語・${p[2]}`, go: () => showPhrase(i) }); });
+  return out.slice(0, 40);
+}
+let results = [];
+$('searchBtn').onclick = () => { $('q').value = ''; $('sres').innerHTML = ''; $('searchDlg').showModal(); $('q').focus(); };
+$('searchClose').onclick = () => $('searchDlg').close();
+$('q').oninput = () => { results = search($('q').value); $('sres').innerHTML = results.length ? results.map((r, i) => `<li><button type="button" data-res="${i}"><b>${esc(r.t)}</b><span>${esc(r.s)}</span></button></li>`).join('') : ($('q').value.trim() ? '<li class="empty">找不到</li>' : ''); };
+$('sres').onclick = (e) => { const b = e.target.closest('[data-res]'); if (!b) return; const r = results[+b.dataset.res]; $('searchDlg').close(); r && r.go(); };
+
+// ---------- phrases & show-big ----------
+function showPhrase(i) { const p = PHRASES[i]; showBig([{ t: p[2], cls: 'ja huge' }, { t: p[3], cls: 'ro' }, { t: p[1], cls: 'zh' }], p[2]); }
+function showDriver(id) {
+  const c = S.st.cards[id]; if (!c) return;
+  showBig([{ t: 'このホテルまでお願いします', cls: 'ja' }, { t: c.nameJa || c.title, cls: 'ja huge' }, { t: c.addressJa || '', cls: 'ja' }, { t: '請載我們到這間飯店', cls: 'zh' }], `このホテルまでお願いします。${c.nameJa || ''}`);
+}
+
+// ---------- clicks ----------
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-d],[data-go],[data-id],[data-clr],[data-editday],[data-card],[data-newcard],[data-driver],[data-exp],[data-ef],[data-ls],[data-rm],[data-mapf],[data-talk],[data-say],[data-show],[data-copy],[data-quick],[data-member],[data-newmember],[data-edittrip],[data-fs],[data-elder]');
+  if (!t) return; const d = t.dataset; const ro = S.readOnly();
+  if (d.d != null) { ui.cur = +d.d; if (view !== 'plan') location.hash = 'plan'; else render(); return; }
+  if (d.go != null) { ui.cur = +d.go; render(); return; }
+  if (d.clr) { const on = S.toggleCleared(d.clr); if (on) toast('任務完成！'); return; }
+  if (d.driver) return showDriver(d.driver);
+  if (d.ef != null) { ui.expF = d.ef; render(); return; }
+  if (d.ls) { ui.list = d.ls; render(); return; }
+  if (d.mapf) { ui.mapF = d.mapf; render(); return; }
+  if (d.talk) { ui.talkCat = d.talk; render(); return; }
+  if (d.say != null) { speak(PHRASES[+d.say][2]); return; }
+  if (d.show != null) return showPhrase(+d.show);
+  if (d.copy != null) return copyText(PHRASES[+d.copy][2]);
+  if (d.fs) { S.setPrefs({ font: d.fs }); return; }
+  if (d.elder != null) { S.setPrefs({ elder: d.elder === '1' }); toast(d.elder === '1' ? '已開啟長輩模式' : '已關閉長輩模式'); location.hash = d.elder === '1' ? 'today' : 'more-prefs'; return; }
+  if (ro) return;
+  if (d.id) return editEvent(S.st.events[d.id]);
+  if (d.editday) return editDay(S.days().find((x) => x.id === d.editday));
+  if (d.card) return editCard(S.st.cards[d.card]);
+  if (d.newcard) return editCard({ sec: d.newcard, title: '', lines: '', link: '' });
+  if (d.exp) return editExpense(S.st.expenses[d.exp]);
+  if (d.rm) { S.del('checks', d.rm); return; }
+  if (d.quick === 'expense') return newExpense();
+  if (d.member) return editMember(S.st.members[d.member]);
+  if (d.newmember != null) return editMember({});
+  if (d.edittrip != null) return editTrip();
+});
+document.addEventListener('change', (e) => {
+  const id = e.target.dataset?.ck;
+  if (id) { S.put('checks', { ...S.st.checks[id], done: e.target.checked }); return; }
+  if (e.target.id === 'meSel') { S.setPrefs({ me: e.target.value }); toast('已設定'); }
+});
+document.addEventListener('submit', (e) => {
+  if (e.target.id === 'qa') {
+    e.preventDefault(); const v = $('qaText').value.trim(); if (!v) return;
+    S.put('checks', { list: ui.list, group: $('qaGroup').value, text: v, done: false }); setTimeout(() => $('qaText')?.focus(), 0);
+  }
+  if (e.target.id === 'trForm') { e.preventDefault(); openTranslate('zh-TW', 'ja'); }
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'cvJ' || e.target.id === 'cvT') {
+    const r = S.rate(); const j = e.target.id === 'cvJ' ? +e.target.value || 0 : r ? (+e.target.value || 0) / r : 0;
+    ui.cvJ = Math.round(j); if (e.target.id === 'cvJ') $('cvT').value = Math.round(j * r); else $('cvJ').value = Math.round(j);
+    $('cvR').textContent = `¥${Math.round(j).toLocaleString('zh-TW')} ≈ NT$${Math.round(j * r).toLocaleString('zh-TW')}`;
+  }
+});
+document.addEventListener('click', (e) => { if (e.target.id === 'trJa') openTranslate('ja', 'zh-TW'); });
+function openTranslate(sl, tl) {
+  const text = ($('trText')?.value || '').trim(); if (!text) { toast('請先輸入要翻譯的文字'); return; }
+  const a = document.createElement('a'); a.href = `https://translate.google.com/?sl=${sl}&tl=${tl}&text=${encodeURIComponent(text)}&op=translate`; a.target = '_blank'; a.rel = 'noopener'; a.click();
+}
+document.addEventListener('keydown', (e) => {
+  if (view !== 'plan' || document.querySelector('dialog[open]') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowLeft' && ui.cur > 0) { ui.cur--; render(); }
+  if (e.key === 'ArrowRight' && ui.cur < S.days().length - 1) { ui.cur++; render(); }
+});
+
+function editTrip() {
+  const t = S.st.trip;
+  openForm('旅程設定', [
+    { k: 'name', l: '旅程名稱', req: 1 },
+    [{ k: 'startDate', l: '出發日', t: 'date', req: 1 }, { k: 'endDate', l: '回程日', t: 'date', req: 1 }],
+    { k: 'cities', l: '城市（用逗號分隔）' },
+    { k: 'defaultRate', l: '匯率：1 日圓 = ? 台幣', t: 'number', req: 1 },
+  ], { ...t, cities: (t.cities || []).join('、') }, (o) => {
+    if (o.endDate < o.startDate) { toast('回程日不能早於出發日'); return; }
+    S.setTrip({ name: o.name, startDate: o.startDate, endDate: o.endDate, cities: String(o.cities).split(/[,，、]+/).map((s) => s.trim()).filter(Boolean), defaultRate: +o.defaultRate || t.defaultRate });
+    toast('旅程設定已更新');
+  });
+}
+
+// ---------- backup buttons (rendered on the 存檔 page) ----------
+document.addEventListener('click', async (e) => {
+  if (e.target.id === 'backup') { const ok = await saveFile(`日本旅行備份-${ymd()}.json`, S.backupJson(), 'application/json'); if (ok) { S.markBackup(); render(); toast('存檔完成！請存到「檔案」或 iCloud'); } }
+  if (e.target.id === 'csv') {
+    const r = S.rate(); const rows = Object.values(S.st.expenses).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    if (!rows.length) { toast('還沒有花費可以匯出'); return; }
+    const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    saveFile(`日本旅行花費-${ymd()}.csv`, '﻿' + [['日期', '項目', '分類', '誰付的', '日圓', '台幣', '備註'], ...rows.map((x) => [x.date, x.title, x.cat, S.member(x.payerId)?.name || x.payer || '', x.amt, Math.round((+x.amt || 0) * r), x.note || ''])].map((x) => x.map(q).join(',')).join('\n'), 'text/csv');
+  }
+  if (e.target.id === 'resetBase') {
+    const b = e.target; if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = '再按一次：清掉這支手機對行程的修改'; return; }
+    S.resetToBase(); $('baseNew').hidden = true; toast('已換成最新的共用行程');
+  }
+});
+$('restoreFile').onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { S.restoreJson(await f.text()); toast('讀檔完成，已合併，同一筆不會重複'); } catch { toast('這不是旅行 App 的備份檔'); }
+};
+$('baseApply').onclick = () => { S.resetToBase(); $('baseNew').hidden = true; toast('已換成最新的共用行程'); };
+$('baseKeep').onclick = () => { $('baseNew').hidden = true; };
+
+// ---------- nav icons, network, service worker ----------
+document.querySelectorAll('#tabs a').forEach((a) => { a.insertAdjacentHTML('afterbegin', `<svg class="nico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${pix(a.dataset.ic)}</svg>`); });
+window.addEventListener('online', () => { netOk = true; renderStatus(); S.loadBase().catch(() => {}); });
+window.addEventListener('offline', () => { netOk = false; renderStatus(); });
+if ('serviceWorker' in navigator) {
+  const had = !!navigator.serviceWorker.controller; let re = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || re) return; re = true; location.reload(); });
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    const offer = (w) => { $('update').hidden = false; $('updateBtn').onclick = () => w.postMessage('skip-waiting'); };
+    if (reg.waiting && had) offer(reg.waiting);
+    reg.addEventListener('updatefound', () => { const w = reg.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed' && had) offer(w); }); });
+  }).catch(() => {});
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+// ---------- boot ----------
+initDialog();
+(async () => {
+  await S.loadLocal();
+  ui.cur = S.focusIndex(); parseHash(); applyView(); render();
+  try { const newer = await S.loadBase(); if (newer) $('baseNew').hidden = false; ui.cur = Math.min(ui.cur, S.days().length - 1); }
+  catch { if (!S.base.rev) { $('status').textContent = '無法讀取共用行程，請連網後再開一次'; } }
+})();

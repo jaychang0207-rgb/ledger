@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>日本家族旅行</title>
-<meta name="description" content="2027/1/25–2/2 日本家族旅行：每日行程、機票住宿、旅費記帳分帳、行李與購物清單、日語與匯率小工具。">
-<meta name="theme-color" content="#1b2466">
+<meta name="description" content="2027/1/25–2/2 日本家族旅行：今日總覽、每日行程、地點導航、常用日語、記帳分帳、清單、成員與緊急資訊。">
+<meta name="theme-color" content="#0b0d33">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,116 +15,55 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" href="fonts/Cubic_11.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <svg id="scene" aria-hidden="true"></svg>
-  <div class="wrap hd">
-    <h1>日本家族大冒險</h1>
-    <p>名古屋 → 金澤・富山 → 大阪<br>2027/1/25（一）～ 2/2（二）</p>
-    <div class="cd" id="cd"></div>
-    <div class="route" id="route"></div>
-    <div class="sync" id="sync">讀取中…</div>
+<header id="top">
+  <div class="topbar wrap">
+    <div class="tt"><b id="tripName">日本家族大冒險</b><span id="dayChip"></span></div>
+    <span class="status" id="status" role="status">讀取中…</span>
+    <button class="iconbtn" id="searchBtn" type="button" aria-label="搜尋"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="4" height="1" fill="#fff"/><rect x="1" y="4" width="4" height="1" fill="#fff"/><rect x="0" y="2" width="1" height="2" fill="#fff"/><rect x="5" y="2" width="1" height="2" fill="#fff"/><rect x="5" y="5" width="1" height="1" fill="#ffd54a"/><rect x="6" y="6" width="2" height="2" fill="#ffd54a"/></svg></button>
+  </div>
+  <div id="world">
+    <svg id="scene" aria-hidden="true"></svg>
+    <div class="wrap hd">
+      <div class="cd" id="cd"></div>
+      <div class="route" id="route"></div>
+    </div>
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main">
   <div id="update" class="banner" hidden><span>有新版本可以使用。</span><button class="btn" id="updateBtn" type="button">立即更新</button></div>
-  <div id="baseNew" class="banner" hidden><span>共用行程有更新，但這支手機改過行程。要換成最新版嗎？（記帳與清單不受影響）</span><button class="btn pri" id="baseApply" type="button">換成最新</button><button class="btn" id="baseKeep" type="button">保留我的</button></div>
-  <section class="view" id="v-plan">
-    <div class="plate">
-      <div class="nm"><b id="dayName"></b><span id="dayCity"></span></div>
-      <div class="bar"><i id="dayBar"></i></div>
-      <div class="prog-l"><span>任務進度</span><span id="dayProg"></span></div>
-      <div class="pn"><button id="prev" type="button"></button><button id="next" type="button"></button></div>
-    </div>
-    <ul class="tl quest" id="tl"></ul>
-    <button class="btn add" type="button" id="addEv">＋ 新增任務</button>
-    <p class="note" id="sampleNote">點任務可以修改時間、地點和 Google 地圖連結；右邊的方塊打勾表示完成。沒寫時間的照原本順序排。</p>
-  </section>
+  <div id="baseNew" class="banner" hidden><span>共用行程有更新，但這支手機改過行程。要換成最新版嗎？（記帳、清單、成員資料不受影響）</span><button class="btn pri" id="baseApply" type="button">換成最新</button><button class="btn" id="baseKeep" type="button">保留我的</button></div>
 
-  <section class="view" id="v-info">
-    <h2>冒險手冊<small>機票、住宿、票券、證件</small></h2>
-    <div id="infoSecs"></div>
-    <h3>求救訊號 <small>緊急聯絡</small></h3>
-    <div class="cards">
-      <div class="card emer"><b>警察</b><div class="num">110</div></div>
-      <div class="card emer"><b>救護車・消防</b><div class="num">119</div></div>
-      <div class="card emer"><b>日本觀光局 24 小時旅客熱線（中文可）</b><div class="num">050-3816-2787</div></div>
-      <div class="card emer"><b>台北駐日經濟文化代表處（東京）</b><div class="num">03-3280-7811</div></div>
-    </div>
-    <p class="note">出發前請再確認代表處緊急電話與保險公司海外救援專線，填進上方「證件・保險」卡片。</p>
-  </section>
-
-  <section class="view" id="v-money">
-    <h2>金幣袋<small>旅費記帳與分帳，金額用日圓記</small></h2>
-    <div class="sum" id="sum"></div>
-    <h3>花費類別</h3>
-    <div class="bars win" id="bars"></div>
-    <h3>隊伍分帳 <small>誰要給誰多少</small></h3>
-    <div class="settle" id="settle"></div>
-    <h3>交易紀錄</h3>
-    <div class="seg" id="expFilter"></div>
-    <ul class="rows" id="exps"></ul>
-    <button class="btn add" type="button" id="addExp">＋ 記一筆花費</button>
-  </section>
-
-  <section class="view" id="v-list">
-    <h2>道具欄<small>行李清單與購物清單</small></h2>
-    <div class="seg" id="listSeg"></div>
-    <div class="prog"><i id="progBar"></i></div>
-    <p class="note" id="progTxt" style="margin:6px 0 0"></p>
-    <div id="chkGroups"></div>
-    <form class="qa" id="qa"><input id="qaText" placeholder="新增項目，例如：暖暖包"><select id="qaGroup" style="width:8em"></select><button class="btn pri" type="submit">加入</button></form>
-  </section>
-
-  <section class="view" id="v-tools">
-    <h2>魔法道具<small>匯率換算、常用日語、提醒與備份</small></h2>
-    <h3>兌換所 <small>日圓 ⇄ 台幣</small></h3>
-    <div class="conv">
-      <label>日圓 JPY<input id="cvJ" type="number" inputmode="decimal" value="5000"></label>
-      <label>台幣 TWD<input id="cvT" type="number" inputmode="decimal"></label>
-      <div class="res" id="cvR"></div>
-      <label>匯率（1 日圓 = ? 台幣）<input id="rate" type="number" step="0.0001" inputmode="decimal"></label>
-      <label>同行家人（用逗號分隔）<input id="members"></label>
-    </div>
-    <p class="note">匯率為手動輸入，記帳換算也會用這個數字；出發前可依銀行牌告更新。</p>
-    <h3>咒語書 <small>常用日語，點一下複製</small></h3>
-    <div class="phr" id="phr"></div>
-    <h3>冒險小提示</h3>
-    <ul class="tips">
-      <li>一月底名古屋、大阪白天約 9–10°C，早晚接近 0°C；金澤、富山常下雨或下雪；白川鄉合掌村積雪很深。洋蔥式穿法，鞋子要防滑防水。</li>
-      <li>日本電壓 100V、雙平腳插頭（A 型），台灣電器多半可直接使用。</li>
-      <li>同一天同一家店消費滿 5,000 日圓（未稅）可免稅，記得帶護照正本。</li>
-      <li>交通 IC 卡（Suica / PASMO）或手機錢包可搭車也可在超商付款。</li>
-      <li>入境前可先在 Visit Japan Web 填好入境與海關資料，抵達時出示 QR code。</li>
-    </ul>
-    <h3>存檔與讀檔 <small>備份資料</small></h3>
-    <p class="note" style="margin-top:0">行程的共用版本放在 GitHub，大家打開都一樣；你在 App 裡的修改、記帳、打勾只存在這支手機。換手機或清除瀏覽資料前，請先備份。</p>
-    <div class="bk">
-      <button class="btn pri" id="backup" type="button">存檔（備份全部）</button>
-      <label class="btn" for="restoreFile">讀檔（從備份還原）</label><input id="restoreFile" type="file" accept="application/json,.json" hidden>
-      <button class="btn" id="csv" type="button">匯出花費 CSV</button>
-      <button class="btn" id="resetBase" type="button">還原成共用行程</button>
-    </div>
-    <p class="note" id="lastBackup"></p>
-  </section>
+  <section class="view" id="v-today" aria-labelledby="h-today"></section>
+  <section class="view" id="v-plan"></section>
+  <section class="view" id="v-map"></section>
+  <section class="view" id="v-talk"></section>
+  <section class="view" id="v-more"></section>
 </main>
 
-<nav class="tabs" id="tabs">
-  <a href="#plan" data-v="plan"><svg class="nico" viewBox="0 0 8 8"></svg>行程</a>
-  <a href="#info" data-v="info"><svg class="nico" viewBox="0 0 8 8"></svg>資訊</a>
-  <a href="#money" data-v="money"><svg class="nico" viewBox="0 0 8 8"></svg>記帳</a>
-  <a href="#list" data-v="list"><svg class="nico" viewBox="0 0 8 8"></svg>清單</a>
-  <a href="#tools" data-v="tools"><svg class="nico" viewBox="0 0 8 8"></svg>工具</a>
+<button class="fab" id="fab" type="button" aria-label="新增"><span aria-hidden="true">＋</span><b id="fabLabel"></b></button>
+
+<nav class="tabs" id="tabs" aria-label="主要分頁">
+  <a href="#today" data-v="today" data-ic="sun">今日</a>
+  <a href="#plan" data-v="plan" data-ic="map">行程</a>
+  <a href="#map" data-v="map" data-ic="pin">地圖</a>
+  <a href="#talk" data-v="talk" data-ic="talk">翻譯</a>
+  <a href="#more" data-v="more" data-ic="chest">更多</a>
 </nav>
 
-<dialog id="dlg"><form id="dlgForm" method="dialog"><h3 id="dlgTitle"></h3><div id="dlgBody" style="display:grid;gap:12px"></div><div class="acts"><button class="btn del" type="button" id="dlgDel">刪除</button><button class="btn" type="button" id="dlgCancel">取消</button><button class="btn pri" type="submit">儲存</button></div></form></dialog>
-<div class="toast" id="toast"></div>
+<dialog id="dlg"><form id="dlgForm" method="dialog"><h3 id="dlgTitle"></h3><div id="dlgBody" class="fbody"></div><div class="acts"><button class="btn del" type="button" id="dlgDel">刪除</button><button class="btn" type="button" id="dlgCancel">取消</button><button class="btn pri" type="submit" id="dlgSave">儲存</button></div></form></dialog>
 
-<script src="app.js"></script>
+<dialog id="searchDlg" aria-label="搜尋"><div class="sbox"><input id="q" type="search" placeholder="搜尋地點、訂位代號、備註、花費…" autocomplete="off"><button class="btn" type="button" id="searchClose">關閉</button></div><ul class="sres" id="sres"></ul></dialog>
+
+<dialog id="big"><div id="bigBody"></div><div class="acts"><button class="btn" type="button" id="bigSpeak">唸出來</button><button class="btn pri" type="button" data-bigclose>關閉</button></div></dialog>
+
+<div class="toast" id="toast" role="status"></div>
+<input id="restoreFile" type="file" accept="application/json,.json" hidden>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -1,0 +1,60 @@
+// 今日: the first screen — where we are today, the next quest, tonight's inn, shortcuts.
+import { st, days, focusIndex, todayIndex, itemsOn, lodgingFor, loc, arr, readOnly } from '../store.js';
+import { esc, dayLabel, nowHM, mapDir, safeUrl } from '../util.js';
+import { icon, KICON } from '../sprites.js';
+
+/** The next thing to do on a day: during the trip the first unfinished item from now on. */
+export function nextItem(date) {
+  const list = itemsOn(date).filter((e) => !loc.cleared[e.id]);
+  if (!list.length) return null;
+  const live = todayIndex() >= 0 && days()[todayIndex()]?.date === date;
+  if (!live) return list[0];
+  const t = nowHM();
+  return list.find((e) => !e.time || e.time >= t) || list[list.length - 1];
+}
+
+function todos() {
+  const out = [];
+  arr('cards').forEach((c) => {
+    if (c.sec === 'hotel' && /名稱：\s*(\n|$)/.test(c.lines || '') && !c.nameJa) out.push({ t: `住宿「${c.title}」還沒填飯店名稱`, go: '#more-info' });
+    if (/(訂位代號|訂單編號)：\s*(\n|$)/.test(c.lines || '')) out.push({ t: `「${c.title}」還沒填訂位代號`, go: '#more-info' });
+  });
+  const pack = arr('checks').filter((c) => c.list === 'pack'); const left = pack.filter((c) => !c.done).length;
+  if (left) out.push({ t: `行李還有 ${left} 項沒準備`, go: '#more-list' });
+  if (!arr('members').some((m) => m.phone)) out.push({ t: '還沒填家人的電話（走散時聯絡用）', go: '#more-party' });
+  return out;
+}
+
+export function renderToday() {
+  const ds = days(); const n = ds.length; const k = todayIndex(); const fi = focusIndex(); const d = ds[fi];
+  if (!d) return;
+  const items = itemsOn(d.date); const done = items.filter((e) => loc.cleared[e.id]).length;
+  const nx = nextItem(d.date); const inn = lodgingFor(d.date); const ro = readOnly();
+  const phase = k < 0 ? 'before' : k >= n ? 'after' : 'during';
+
+  let head = '';
+  if (phase === 'before') {
+    const td = todos();
+    head = `<div class="win hero-win"><p class="kicker">冒險準備中</p><h2 class="h2s">出發前的待辦</h2>${td.length ? `<ul class="todo">${td.slice(0, 4).map((x) => `<li><a href="${x.go}">${esc(x.t)}</a></li>`).join('')}</ul>${td.length > 4 ? `<p class="todo-more">還有 ${td.length - 4} 項，到「更多」裡補齊</p>` : ''}` : '<p>都準備好了！</p>'}<p class="note">出發後，這一頁會自動變成當天的總覽。下面先預覽第 1 關。</p></div>`;
+  } else if (phase === 'after') {
+    head = `<div class="win hero-win"><h2 class="h2s">冒險完成！歡迎回家</h2><p>記得到「更多 → 金幣袋」看分帳結算。</p></div>`;
+  }
+
+  const stage = `<div class="win stage"><div class="stage-h"><b class="px">第 ${fi + 1} 關／${n}｜${dayLabel(d.date)}</b><span>${esc([d.city, d.title].filter(Boolean).join('・'))}</span></div>
+    <div class="bar"><i style="width:${items.length ? (done / items.length) * 100 : 0}%"></i></div><div class="prog-l"><span>任務進度</span><span>${done} / ${items.length}</span></div>${d.note ? `<p class="dnote">${esc(d.note)}</p>` : ''}</div>`;
+
+  const next = nx ? `<h3>下一個任務</h3><div class="win nextq"><div class="nq-top">${icon(KICON[nx.kind] || 'mark', 'ic-lg')}<div><span class="px t">${esc(nx.time || '時間未定')}</span><b>${esc(nx.title)}</b>${nx.place ? `<span class="pl">${esc(nx.place)}</span>` : ''}</div></div>${nx.note ? `<p class="nt">${esc(nx.note)}</p>` : ''}
+    <div class="row">${nx.place ? `<a class="btn pri" href="${esc(mapDir(nx.place))}" target="_blank" rel="noopener">導航（大眾運輸）</a><a class="btn" href="${esc(mapDir(nx.place, 'walking'))}" target="_blank" rel="noopener">步行</a>` : ''}${safeUrl(nx.link) ? `<a class="btn" href="${esc(nx.link)}" target="_blank" rel="noopener">相關連結</a>` : ''}<button class="btn" type="button" data-clr="${esc(nx.id)}">完成任務</button></div></div>`
+    : `<h3>下一個任務</h3><div class="win"><p class="empty">${items.length ? '今天的任務都完成了！' : '這一關還沒有任務'}</p></div>`;
+
+  const tl = `<h3>今日任務 <small><a href="#plan">看完整行程</a></small></h3><ul class="win mini">${items.map((e) => `<li class="${loc.cleared[e.id] ? 'cleared' : ''} ${nx && e.id === nx.id ? 'now' : ''}">${icon(KICON[e.kind] || 'mark', 'ic')}<span class="px t">${esc(e.time || '－')}</span><span class="tt2">${esc(e.title)}</span><button type="button" class="clr sm ${loc.cleared[e.id] ? 'on' : ''}" data-clr="${esc(e.id)}" aria-pressed="${loc.cleared[e.id] ? 'true' : 'false'}" aria-label="${loc.cleared[e.id] ? '取消完成' : '標記完成'}：${esc(e.title)}">${loc.cleared[e.id] ? '✓' : ''}</button></li>`).join('') || '<li class="empty">沒有任務</li>'}</ul>`;
+
+  const innQ = inn ? (inn.addressJa || inn.nameJa || inn.title) : '';
+  const innH = inn ? `<h3>今晚住哪</h3><div class="win inn">${icon('bed', 'ic-lg')}<div><b>${esc(inn.title)}</b>${inn.nameJa ? `<span class="ja">${esc(inn.nameJa)}</span>` : ''}${inn.addressJa ? `<span class="ja sm">${esc(inn.addressJa)}</span>` : (!ro ? `<button class="linkbtn" type="button" data-card="${esc(inn.id)}">填飯店日文名稱與地址</button>` : '')}</div>
+    <div class="row"><a class="btn pri" href="${esc(mapDir(innQ))}" target="_blank" rel="noopener">回飯店</a>${inn.nameJa || inn.addressJa ? `<button class="btn" type="button" data-driver="${esc(inn.id)}">給司機看</button>` : ''}</div></div>`
+    : (fi < n - 1 ? `<h3>今晚住哪</h3><div class="win"><p class="empty">這晚還沒有住宿資料${ro ? '' : '，可到「更多 → 冒險手冊」新增並填入住日期'}</p></div>` : '');
+
+  const keys = `<h3>快捷鍵</h3><div class="keys">${ro ? '' : `<button type="button" class="key" data-quick="expense">${icon('coin')}<span>記一筆帳</span></button>`}<a class="key" href="#talk">${icon('talk')}<span>常用語</span></a><a class="key" href="#more-rate">${icon('potion')}<span>匯率換算</span></a><a class="key sos" href="#more-sos">${icon('sos')}<span>緊急資訊</span></a></div>`;
+
+  document.getElementById('v-today').innerHTML = head + stage + next + tl + innH + keys;
+}
