@@ -8,7 +8,8 @@ const llText = (o) => (o.lat !== undefined && o.lat !== '' && o.lng !== undefine
 function setLL(o) { const t = String(o.ll || '').trim(); delete o.ll; const p = parseLL(t) || (!t ? parseLL(o.mapUrl) : null); if (p) { o.lat = p.lat; o.lng = p.lng; } else if (!t) { o.lat = ''; o.lng = ''; } else toast('看不懂地圖位置，請寫成「緯度, 經度」'); }
 import { KINDS } from './sprites.js';
 
-export const CATS = ['餐飲', '交通', '住宿', '門票', '購物', '伴手禮', '藥妝', '其他'];
+import { CATS, METHODS } from './views/money.js';
+export { CATS };
 export const SECS = { flight: '航班', train: '鐵路・新幹線', pass: '交通票券', car: '租車', ic: 'IC 卡', hotel: '住宿', ticket: '票券・預約', doc: '證件・保險' };
 export const SECRPG = { flight: '飛空艇', train: '魔導列車', pass: '通行證', car: '坐騎', ic: '魔法卡', hotel: '旅店', ticket: '入場券', doc: '冒險者證件' };
 export const COLORS = ['#4a8cff', '#ff6b8a', '#ffd54a', '#72e38f', '#c58cff', '#ff9f43', '#5ee0e0', '#f2f2f2'];
@@ -68,9 +69,8 @@ export function swapDays(a, b) {
 }
 /** Turn an item's estimated cost into an expense record. */
 export function costToExpense(e) {
-  const r = +st.trip.defaultRate || 0; const jpy = e.estCur === 'TWD' && r ? Math.round(+e.estCost / r) : +e.estCost;
   const cat = { 餐廳: '餐飲', 交通: '交通', 住宿: '住宿', 購物: '購物', 景點: '門票', 活動: '門票' }[e.kind] || '其他';
-  editExpense({ date: e.date || days()[focusIndex()]?.date, amt: jpy || '', cat, title: e.title, payerId: st.members[loc.prefs.me] ? loc.prefs.me : members()[0]?.id || '', note: e.estCur === 'TWD' ? `由台幣 ${e.estCost} 換算` : '', itemId: e.id });
+  editExpense({ date: e.date || days()[focusIndex()]?.date, amt: +e.estCost || '', cur: e.estCur === 'TWD' ? 'TWD' : 'JPY', cat, title: e.title, payerId: st.members[loc.prefs.me] ? loc.prefs.me : members()[0]?.id || '', itemId: e.id });
 }
 
 export function dayMenu(d) {
@@ -92,18 +92,37 @@ export function dayMenu(d) {
 export const editDay = (d) => dayMenu(d);
 
 export function editExpense(x) {
-  const isNew = !x.id; const ms = memberOpts();
+  const isNew = !x.id; const ms = memberOpts(); const r = +st.trip.defaultRate || 0;
+  const custom = x.custom || {};
+  const cf = []; for (let i = 0; i < ms.length; i += 2) cf.push(ms.slice(i, i + 2).map(([id, name]) => ({ k: 'c_' + id, l: `${name} 分到`, t: 'number', ph: '平均' })));
+  const o0 = { cur: 'JPY', rate: r, method: 'cash', splitIds: [], ...x }; cf.flat().forEach((f) => { o0[f.k] = custom[f.k.slice(2)] ?? ''; });
   openForm(isNew ? '記一筆花費' : '編輯花費', [
-    [{ k: 'amt', l: '金額（日圓）', t: 'number', req: 1 }, { k: 'cat', l: '分類', opts: CATS }],
+    [{ k: 'amt', l: '金額', t: 'number', req: 1 }, { k: 'cur', l: '幣別', opts: [['JPY', '日圓 ¥'], ['TWD', '台幣 NT$']] }],
+    [{ k: 'cat', l: '分類', opts: CATS }, { k: 'method', l: '付款方式', opts: Object.entries(METHODS) }],
     { k: 'title', l: '項目', ph: '例：一蘭拉麵' },
-    [{ k: 'date', l: '日期', opts: dayOpts() }, { k: 'payerId', l: '誰付的', opts: ms.length ? ms : [['', '（先到更多 → 隊伍成員新增）']] }],
+    [{ k: 'date', l: '日期', opts: dayOpts() }, { k: 'time', l: '時間', t: 'time' }],
+    { k: 'payerId', l: '誰付的', opts: ms.length ? ms : [['', '（先到更多 → 隊伍成員新增）']] },
+    { k: 'splitIds', l: '誰要分攤（不勾＝全部平分）', multi: ms },
+    { head: '不均分（可空白，空白的人平分剩下的）' }, ...cf,
+    [{ k: 'rate', l: '匯率（1 日圓＝? 台幣）', t: 'number' }, { k: 'taxFree', l: '免稅', check: 1 }],
+    { k: 'photo', l: '收據照片', photo: 1 },
     { k: 'note', l: '備註' },
-  ], x, (o) => { o.title = o.title || o.cat; put('expenses', o); toast(isNew ? `獲得一筆紀錄：¥${Math.round(o.amt || 0).toLocaleString('zh-TW')}` : '記錄完成！'); }, isNew ? null : () => { del('expenses', x.id); toast('已刪除這筆花費'); });
+  ], o0, (o) => {
+    o.title = o.title || o.cat; o.custom = {};
+    Object.keys(o).filter((k) => k.startsWith('c_')).forEach((k) => { if (o[k] !== '' && o[k] != null) o.custom[k.slice(2)] = +o[k]; delete o[k]; });
+    if (o.splitIds.length === members().length) o.splitIds = [];
+    if (!o.rate) o.rate = r;
+    put('expenses', o); toast(isNew ? `獲得一筆紀錄：${o.cur === 'TWD' ? 'NT$' : '¥'}${Math.round(o.amt || 0).toLocaleString('zh-TW')}` : '記錄完成！');
+  }, isNew ? null : () => { del('expenses', x.id); toast('已刪除這筆花費'); }, '刷卡的話可以把匯率改成帳單上的實際匯率。');
 }
-export function newExpense() {
-  const t = ymd(); const ds = days(); const date = ds.some((d) => d.date === t) ? t : ds[focusIndex()]?.date;
-  const meId = st.members[loc.prefs.me] ? loc.prefs.me : members()[0]?.id;
-  editExpense({ date, amt: '', cat: '餐飲', title: '', payerId: meId || '', note: '' });
+/** 換匯紀錄 for the cash wallet. */
+export function editCash(c) {
+  const isNew = !c.id;
+  openForm(isNew ? '記錄換匯' : '編輯換匯', [
+    [{ k: 'jpy', l: '換到多少日圓', t: 'number', req: 1 }, { k: 'twd', l: '花了多少台幣', t: 'number' }],
+    [{ k: 'date', l: '日期', t: 'date' }, { k: 'memberId', l: '誰的錢包', opts: [['', '全家共用'], ...memberOpts()] }],
+    { k: 'note', l: '備註', ph: '例：台灣銀行、機場換匯' },
+  ], { date: ymd(), ...c }, (o) => { put('cash', o); toast('記錄完成！'); }, isNew ? null : () => { del('cash', c.id); toast('已刪除'); });
 }
 
 const L = (t) => `${t} 🔒`; // 🔒 = shared only encrypted (家庭密語)
@@ -225,8 +244,7 @@ export function editBalance(c) {
 }
 /** A hotel's cost as an expense record. */
 export function hotelToExpense(c) {
-  const r = +st.trip.defaultRate || 0; const jpy = c.costCur === 'TWD' && r ? Math.round(+c.cost / r) : +c.cost;
-  editExpense({ date: c.checkIn, amt: jpy || '', cat: '住宿', title: c.title, payerId: st.members[loc.prefs.me] ? loc.prefs.me : members()[0]?.id || '', note: c.costCur === 'TWD' ? `由台幣 ${c.cost} 換算` : '', cardId: c.id });
+  editExpense({ date: c.checkIn, amt: +c.cost || '', cur: c.costCur === 'TWD' ? 'TWD' : 'JPY', cat: '住宿', title: c.title, method: 'card', payerId: st.members[loc.prefs.me] ? loc.prefs.me : members()[0]?.id || '', cardId: c.id });
 }
 
 /** One of the family's own phrases (shared like everything else in the itinerary). */

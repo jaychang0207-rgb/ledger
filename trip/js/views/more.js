@@ -4,6 +4,7 @@ import { esc, fmt, dayLabel, md } from '../util.js';
 import { icon, memberSprite } from '../sprites.js';
 import { CATS, SECS, SECRPG } from '../forms.js';
 import { movePage, innPage, lockPage } from './travel.js';
+import { moneyPage } from './money.js';
 import { ui } from '../state.js';
 
 export const PAGES = {
@@ -32,26 +33,7 @@ export function renderMore(sub) {
     el.innerHTML = `<h2>更多<small>其他功能</small></h2><div class="menu">${keys.map((k) => `<a class="win mitem ${k === 'sos' ? 'sos' : ''}" href="#more-${k}">${icon(PAGES[k][2], 'ic-lg')}<b class="px">${PAGES[k][0]}</b><span>${PAGES[k][1]}</span></a>`).join('')}</div>`;
     return;
   }
-  el.innerHTML = title(sub) + ({ money, list, info, sos, party, rate: rateP, trip, prefs, save, move: movePage, inn: innPage, lock: lockPage })[sub]();
-}
-
-function money() {
-  const r = rate(), ms = members(), ex = Object.values(st.expenses), ro = readOnly();
-  const tot = ex.reduce((s, e) => s + (+e.amt || 0), 0);
-  const fi = focusIndex(); const fd = days()[fi]?.date; const td = ex.filter((e) => e.date === fd).reduce((s, e) => s + (+e.amt || 0), 0);
-  const sum = `<div class="sum"><div><small>總花費</small><b>¥${fmt(tot)}</b><small>約 NT$${fmt(tot * r)}</small></div><div><small>每人平均（${ms.length} 人）</small><b>¥${fmt(ms.length ? tot / ms.length : 0)}</b><small>約 NT$${fmt(ms.length ? (tot * r) / ms.length : 0)}</small></div><div><small>${fd ? dayLabel(fd) : ''} 花費</small><b>¥${fmt(td)}</b><small>共 ${ex.length} 筆</small></div></div>`;
-  const by = CATS.map((c) => [c, ex.filter((e) => e.cat === c).reduce((s, e) => s + (+e.amt || 0), 0)]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]);
-  const mx = by[0]?.[1] || 1;
-  const bars = `<h3>花費類別</h3><div class="bars win">${by.length ? by.map(([c, v]) => `<div class="br"><span>${c}</span><span class="tr"><i style="width:${(v / mx) * 100}%"></i></span><span>¥${fmt(v)}</span></div>`).join('') : '<p class="empty">還沒有花費</p>'}</div>`;
-  const paid = {}; ms.forEach((m) => { paid[m.id] = 0; }); ex.forEach((e) => { if (e.payerId in paid) paid[e.payerId] += +e.amt || 0; });
-  const share = ms.length ? tot / ms.length : 0; const bal = ms.map((m) => ({ m, v: paid[m.id] - share }));
-  const cr = bal.filter((b) => b.v > 0.5).sort((a, b) => b.v - a.v), dr = bal.filter((b) => b.v < -0.5).sort((a, b) => a.v - b.v); const tx = [];
-  let i = 0, j = 0; while (i < cr.length && j < dr.length) { const x = Math.min(cr[i].v, -dr[j].v); tx.push(`${esc(dr[j].m.name)} 要給 ${esc(cr[i].m.name)} <b>¥${fmt(x)}</b>（約 NT$${fmt(x * r)}）`); cr[i].v -= x; dr[j].v += x; if (cr[i].v < 0.5) i++; if (dr[j].v > -0.5) j++; }
-  const settle = `<h3>隊伍分帳 <small>平均分攤，誰要給誰多少</small></h3><div class="settle">${ms.map((m) => `<div class="pm">${avatar(m)}${esc(m.name)} 已付 ¥${fmt(paid[m.id])}</div>`).join('')}${tx.length ? tx.map((t) => `<div>${t}</div>`).join('') : '<div>目前大家付得一樣多，不用找錢</div>'}</div>`;
-  const f = ui.expF; const seg = `<div class="seg">${[['all', '全部'], ...days().map((d) => [d.date, md(d.date)])].map(([v, n]) => `<button type="button" data-ef="${v}" class="${f === v ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-  const rows = ex.filter((e) => f === 'all' || e.date === f).sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id)));
-  const list = `<h3>交易紀錄</h3>${seg}<ul class="rows">${rows.length ? rows.map((e) => { const m = member(e.payerId); return `<li data-exp="${esc(e.id)}" ${ro ? 'aria-disabled="true"' : ''}><div><b>${esc(e.title)}</b><br><small>${e.date ? dayLabel(e.date) : ''}・${esc(e.cat)}・${esc(m ? m.name : e.payer || '')} 付</small></div><div class="amt">¥${fmt(e.amt)}<small>NT$${fmt((+e.amt || 0) * r)}</small></div></li>`; }).join('') : '<li class="empty">這天還沒有記帳</li>'}</ul>`;
-  return sum + bars + settle + list + (ro ? '' : '<p class="note">右下角「＋」記一筆。金額用日圓記，台幣用「兌換所」的匯率換算。</p>');
+  el.innerHTML = title(sub) + ({ money: moneyPage, list, info, sos, party, rate: rateP, trip, prefs, save, move: movePage, inn: innPage, lock: lockPage })[sub]();
 }
 
 function list() {
@@ -93,7 +75,7 @@ function rateP() {
 
 function trip() {
   const t = st.trip;
-  return `<div class="win kv"><dl><dt>旅程名稱</dt><dd>${esc(t.name)}</dd><dt>日期</dt><dd>${dayLabel(t.startDate)} ～ ${dayLabel(t.endDate)}（${days().length} 天）</dd><dt>城市</dt><dd>${esc((t.cities || []).join('、'))}</dd><dt>時區</dt><dd>日本時間（Asia/Tokyo）</dd><dt>匯率</dt><dd>1 日圓 = ${esc(t.defaultRate)} 台幣</dd></dl>${readOnly() ? '' : '<div class="row"><button class="btn pri" type="button" data-edittrip>編輯旅程設定</button></div>'}</div><p class="note">改出發日或回程日，第 1 天～第 N 天會自動重新排；已排好的行程照日期保留。</p>`;
+  return `<div class="win kv"><dl><dt>旅程名稱</dt><dd>${esc(t.name)}</dd><dt>日期</dt><dd>${dayLabel(t.startDate)} ～ ${dayLabel(t.endDate)}（${days().length} 天）</dd><dt>城市</dt><dd>${esc((t.cities || []).join('、'))}</dd><dt>時區</dt><dd>日本時間（Asia/Tokyo）</dd><dt>匯率</dt><dd>1 日圓 = ${esc(t.defaultRate)} 台幣</dd><dt>預算</dt><dd>${t.budgetTotal ? `總共 NT$${fmt(t.budgetTotal)}` : '總預算未設'}・${t.budgetDaily ? `每天 ¥${fmt(t.budgetDaily)}` : '每日預算未設'}</dd></dl>${readOnly() ? '' : '<div class="row"><button class="btn pri" type="button" data-edittrip>編輯旅程設定</button></div>'}</div><p class="note">改出發日或回程日，第 1 天～第 N 天會自動重新排；已排好的行程照日期保留。</p>`;
 }
 
 function prefs() {

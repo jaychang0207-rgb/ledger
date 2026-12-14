@@ -7,16 +7,18 @@ import { open as openSecret, canCrypt, isSecretField } from './secret.js';
 
 const DB_NAME = 'trip2027', STORE = 'kv', KEY = 'loc';
 const OLD_LS = 'trip2027-v1';
+/** Kept only on this phone (not layered over the shared file). */
+const LOCAL = ['expenses', 'cash'];
 export const COLS = ['events', 'cards', 'checks', 'members', 'days', 'phrases'];
 
 const emptyLoc = () => ({
   v: 2, edits: Object.fromEntries(COLS.map((c) => [c, {}])), del: Object.fromEntries(COLS.map((c) => [c, []])),
-  expenses: {}, cleared: {}, trip: {}, prefs: { font: 'm', elder: false, me: '' }, lastBackup: null, seenRev: 0,
+  expenses: {}, cash: {}, cleared: {}, trip: {}, prefs: { font: 'm', elder: false, me: '' }, lastBackup: null, seenRev: 0,
 });
 
 export let base = { rev: 0, trip: { name: '日本家族大冒險', startDate: '2027-01-25', endDate: '2027-02-02', cities: [], defaultRate: 0.21 }, members: [], days: [], events: [], cards: [], checks: [] };
 export let loc = emptyLoc();
-export const st = { trip: {}, days: [], events: {}, cards: {}, checks: {}, members: {}, expenses: {} };
+export const st = { trip: {}, days: [], events: {}, cards: {}, checks: {}, members: {}, expenses: {}, cash: {} };
 const listeners = new Set();
 export const onChange = (fn) => listeners.add(fn);
 const emit = () => listeners.forEach((fn) => fn());
@@ -128,7 +130,7 @@ export function build() {
     });
     st[c] = o;
   }
-  st.expenses = loc.expenses;
+  st.expenses = loc.expenses; st.cash = loc.cash || (loc.cash = {});
   st.trip = { ...base.trip, ...loc.trip };
   // Days: one per date from start to end; titles/cities from base or this phone's edits.
   const n = Math.max(1, diffDays(st.trip.startDate, st.trip.endDate) + 1);
@@ -145,11 +147,11 @@ export const rate = () => +st.trip.defaultRate || 0;
 
 export function put(col, o) {
   if (!o.id) o.id = uid();
-  if (col === 'expenses') loc.expenses[o.id] = o; else loc.edits[col][o.id] = o;
+  if (LOCAL.includes(col)) (loc[col] = loc[col] || {})[o.id] = o; else loc.edits[col][o.id] = o;
   save(); build(); emit(); return o;
 }
 export function del(col, id) {
-  if (col === 'expenses') delete loc.expenses[id];
+  if (LOCAL.includes(col)) delete loc[col][id];
   else { delete loc.edits[col][id]; if ((base[col] || []).some((x) => x.id === id) && !loc.del[col].includes(id)) loc.del[col].push(id); }
   delete loc.cleared[id];
   save(); build(); emit();
@@ -173,7 +175,7 @@ export function restoreJson(text) {
   if (j.app !== 'trip2027' || !j.data || !j.data.edits) throw new Error('not a backup');
   const d = migrate(j.data);
   for (const c of COLS) { Object.assign(loc.edits[c], d.edits[c] || {}); loc.del[c] = [...new Set([...loc.del[c], ...(d.del[c] || [])])]; }
-  Object.assign(loc.expenses, d.expenses || {}); loc.cleared = { ...loc.cleared, ...d.cleared };
+  Object.assign(loc.expenses, d.expenses || {}); loc.cash = { ...(loc.cash || {}), ...(d.cash || {}) }; loc.cleared = { ...loc.cleared, ...d.cleared };
   loc.trip = { ...d.trip, ...loc.trip };
   save(); build(); emit();
 }

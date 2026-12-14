@@ -4,8 +4,10 @@ import { $, esc, dayLabel, toast, copyText, saveFile, ymd, armed, md } from './u
 import { icon, pix, drawScene, dayIcon, memberSprite } from './sprites.js';
 import { initDialog, openForm, showBig, speak, showSheet, closeSheet } from './ui.js';
 import { editPhrase } from './forms.js';
-import { editEvent, newEvent, editDay, editExpense, newExpense, editCard, editMember, SECS, duplicateEvent, moveEvent, costToExpense, editBalance, hotelToExpense } from './forms.js';
+import { editEvent, newEvent, editDay, editExpense, editCard, editMember, SECS, duplicateEvent, moveEvent, costToExpense, editBalance, hotelToExpense } from './forms.js';
 import { cardSheet, cardLine } from './views/travel.js';
+import { quickSheet, quickDefaults, csvText } from './views/money.js';
+import { editCash } from './forms.js';
 import { seal, collect } from './secret.js';
 import { ui } from './state.js';
 import { renderToday } from './views/today.js';
@@ -82,7 +84,7 @@ function fabAction() {
   if (view === 'more' && sub === 'lock') return null;
   if (view === 'more' && sub === 'party') return ['新增成員', () => editMember({})];
   if (view === 'talk') return null;
-  return ['記一筆帳', newExpense];
+  return ['記一筆帳', openQuick];
 }
 function renderFab() { const a = fabAction(); $('fab').hidden = !a; if (a) { $('fabLabel').textContent = a[0]; $('fab').setAttribute('aria-label', a[0]); } }
 $('fab').onclick = () => { const a = fabAction(); a && a[1](); };
@@ -106,6 +108,7 @@ $('q').oninput = () => { results = search($('q').value); $('sres').innerHTML = r
 $('sres').onclick = (e) => { const b = e.target.closest('[data-res]'); if (!b) return; const r = results[+b.dataset.res]; $('searchDlg').close(); r && r.go(); };
 
 // ---------- phrases & show-big ----------
+function openQuick() { ui.sheetId = ''; ui.qCur = 'JPY'; showSheet(quickSheet()); setTimeout(() => $('qAmt')?.focus(), 50); }
 function showPhrase(id, fz, fj) { const p = phrase(id); if (!p) return; const b = bigLines(p, fz, fj); closeSheet(); showBig(b.lines, b.say); }
 function showAllergy(mid) { const a = allergyCards().find((x) => x.m.id === mid); if (a) showBig([...a.ja.split('\n').map((t, i) => ({ t, cls: i === 1 ? 'ja huge' : 'ja' })), { t: a.zh, cls: 'zh' }], a.ja.replace(/\n/g, '')); }
 // conversation mode
@@ -139,7 +142,7 @@ function showDriver(id) {
 
 // ---------- clicks ----------
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-fav],[data-fillsheet],[data-fill],[data-acard],[data-convo],[data-editphrase],[data-newphrase],[data-mic],[data-retr],[data-savetr],[data-trall],[data-mapk],[data-locate],[data-mapgo],[data-pick],[data-pickcancel],[data-mapclose],[data-d],[data-go],[data-id],[data-item],[data-cs],[data-bal],[data-hcost],[data-staff],[data-pm],[data-copytext],[data-showitem],[data-edititem],[data-cost],[data-dup],[data-up],[data-down],[data-clr],[data-editday],[data-card],[data-newcard],[data-driver],[data-exp],[data-ef],[data-ls],[data-rm],[data-mapf],[data-talk],[data-say],[data-show],[data-copy],[data-quick],[data-member],[data-newmember],[data-edittrip],[data-font],[data-elder]');
+  const t = e.target.closest('[data-qcat],[data-qmore],[data-qcur],[data-newcash],[data-cashe],[data-fav],[data-fillsheet],[data-fill],[data-acard],[data-convo],[data-editphrase],[data-newphrase],[data-mic],[data-retr],[data-savetr],[data-trall],[data-mapk],[data-locate],[data-mapgo],[data-pick],[data-pickcancel],[data-mapclose],[data-d],[data-go],[data-id],[data-item],[data-cs],[data-bal],[data-hcost],[data-staff],[data-pm],[data-copytext],[data-showitem],[data-edititem],[data-cost],[data-dup],[data-up],[data-down],[data-clr],[data-editday],[data-card],[data-newcard],[data-driver],[data-exp],[data-ef],[data-ls],[data-rm],[data-mapf],[data-talk],[data-say],[data-show],[data-copy],[data-quick],[data-member],[data-newmember],[data-edittrip],[data-font],[data-elder]');
   if (!t) return; const d = t.dataset; const ro = S.readOnly();
   if (d.d != null) { ui.cur = +d.d; ui.planMode = 'day'; if (view !== 'plan') location.hash = 'plan'; else { render(); scrollTo(0, 0); } return; }
   if (d.pm) { ui.planMode = d.pm; render(); return; }
@@ -189,7 +192,12 @@ document.addEventListener('click', (e) => {
   if (d.newcard) return editCard({ sec: d.newcard, title: '', lines: '', link: '' });
   if (d.exp) return editExpense(S.st.expenses[d.exp]);
   if (d.rm) { S.del('checks', d.rm); return; }
-  if (d.quick === 'expense') return newExpense();
+  if (d.quick === 'expense') return openQuick();
+  if (d.qcat) { const v = +$('qAmt').value; if (!v) { toast('先輸入金額'); $('qAmt').focus(); return; } S.put('expenses', { ...quickDefaults(), amt: v, cat: d.qcat, title: d.qcat }); closeSheet(); toast(`記好了：${ui.qCur === 'TWD' ? 'NT$' : '¥'}${v.toLocaleString('zh-TW')} ${d.qcat}`); return; }
+  if (d.qmore != null) { const v = +$('qAmt').value; closeSheet(); return editExpense({ ...quickDefaults(), amt: v || '', cat: '餐飲', title: '' }); }
+  if (d.qcur != null) { ui.qCur = ui.qCur === 'TWD' ? 'JPY' : 'TWD'; t.textContent = ui.qCur === 'TWD' ? 'NT$' : '¥'; $('qAmt').focus(); return; }
+  if (d.newcash != null) return editCash({});
+  if (d.cashe) { const c = S.st.cash[d.cashe]; return c && editCash(c); }
   if (d.member) return editMember(S.st.members[d.member]);
   if (d.newmember != null) return editMember({});
   if (d.edittrip != null) return editTrip();
@@ -205,6 +213,7 @@ document.addEventListener('change', (e) => {
   if (mv != null && !S.readOnly()) { const it = S.st.events[mv]; const to = e.target.value; if (!it || to === '__' || (e.target.dataset.sched != null && !to)) return; if (e.target.dataset.moveto) closeSheet(); moveEvent(it, to); }
 });
 document.addEventListener('submit', (e) => {
+  if (e.target.id === 'qexp') { e.preventDefault(); toast('再點一個分類就記好了'); return; }
   if (e.target.id === 'qa') {
     e.preventDefault(); const v = $('qaText').value.trim(); if (!v) return;
     S.put('checks', { list: ui.list, group: $('qaGroup').value, text: v, done: false }); setTimeout(() => $('qaText')?.focus(), 0);
@@ -243,9 +252,10 @@ function editTrip() {
     [{ k: 'startDate', l: '出發日', t: 'date', req: 1 }, { k: 'endDate', l: '回程日', t: 'date', req: 1 }],
     { k: 'cities', l: '城市（用逗號分隔）' },
     { k: 'defaultRate', l: '匯率：1 日圓 = ? 台幣', t: 'number', req: 1 },
+    [{ k: 'budgetTotal', l: '總預算（台幣，可空白）', t: 'number' }, { k: 'budgetDaily', l: '每日預算（日圓，可空白）', t: 'number' }],
   ], { ...t, cities: (t.cities || []).join('、') }, (o) => {
     if (o.endDate < o.startDate) { toast('回程日不能早於出發日'); return; }
-    S.setTrip({ name: o.name, startDate: o.startDate, endDate: o.endDate, cities: String(o.cities).split(/[,，、]+/).map((s) => s.trim()).filter(Boolean), defaultRate: +o.defaultRate || t.defaultRate });
+    S.setTrip({ name: o.name, startDate: o.startDate, endDate: o.endDate, cities: String(o.cities).split(/[,，、]+/).map((s) => s.trim()).filter(Boolean), defaultRate: +o.defaultRate || t.defaultRate, budgetTotal: +o.budgetTotal || '', budgetDaily: +o.budgetDaily || '' });
     toast('旅程設定已更新');
   });
 }
@@ -253,12 +263,8 @@ function editTrip() {
 // ---------- backup buttons (rendered on the 存檔 page) ----------
 document.addEventListener('click', async (e) => {
   if (e.target.id === 'backup') { const ok = await saveFile(`日本旅行備份-${ymd()}.json`, S.backupJson(), 'application/json'); if (ok) { S.markBackup(); render(); toast('存檔完成！請存到「檔案」或 iCloud'); } }
-  if (e.target.id === 'csv') {
-    const r = S.rate(); const rows = Object.values(S.st.expenses).sort((a, b) => String(a.date).localeCompare(String(b.date)));
-    if (!rows.length) { toast('還沒有花費可以匯出'); return; }
-    const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-    saveFile(`日本旅行花費-${ymd()}.csv`, '﻿' + [['日期', '項目', '分類', '誰付的', '日圓', '台幣', '備註'], ...rows.map((x) => [x.date, x.title, x.cat, S.member(x.payerId)?.name || x.payer || '', x.amt, Math.round((+x.amt || 0) * r), x.note || ''])].map((x) => x.map(q).join(',')).join('\n'), 'text/csv');
-  }
+  if (e.target.id === 'csv') { if (!Object.keys(S.st.expenses).length) { toast('還沒有花費可以匯出'); return; } saveFile(`日本旅行花費-${ymd()}.csv`, csvText(), 'text/csv'); }
+
   if (e.target.id === 'forgetPass') { await S.forgetPass(); toast('這支手機已忘記密語'); }
   if (e.target.id === 'mkPack') {
     const { data, n } = collect(S.st); if (!n) { toast('還沒有任何 🔒 資料可以加密'); return; }
