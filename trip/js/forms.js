@@ -8,7 +8,8 @@ const llText = (o) => (o.lat !== undefined && o.lat !== '' && o.lng !== undefine
 function setLL(o) { const t = String(o.ll || '').trim(); delete o.ll; const p = parseLL(t) || (!t ? parseLL(o.mapUrl) : null); if (p) { o.lat = p.lat; o.lng = p.lng; } else if (!t) { o.lat = ''; o.lng = ''; } else toast('看不懂地圖位置，請寫成「緯度, 經度」'); }
 import { KINDS } from './sprites.js';
 
-import { CATS, METHODS } from './views/money.js';
+import { CATS, METHODS, quickDefaults } from './views/money.js';
+import { PACK_GROUPS, BAGS, SHOPS } from './views/lists.js';
 export { CATS };
 export const SECS = { flight: '航班', train: '鐵路・新幹線', pass: '交通票券', car: '租車', ic: 'IC 卡', hotel: '住宿', ticket: '票券・預約', doc: '證件・保險' };
 export const SECRPG = { flight: '飛空艇', train: '魔導列車', pass: '通行證', car: '坐騎', ic: '魔法卡', hotel: '旅店', ticket: '入場券', doc: '冒險者證件' };
@@ -112,7 +113,8 @@ export function editExpense(x) {
     Object.keys(o).filter((k) => k.startsWith('c_')).forEach((k) => { if (o[k] !== '' && o[k] != null) o.custom[k.slice(2)] = +o[k]; delete o[k]; });
     if (o.splitIds.length === members().length) o.splitIds = [];
     if (!o.rate) o.rate = r;
-    put('expenses', o); toast(isNew ? `獲得一筆紀錄：${o.cur === 'TWD' ? 'NT$' : '¥'}${Math.round(o.amt || 0).toLocaleString('zh-TW')}` : '記錄完成！');
+    put('expenses', o); if (o.checkId && st.checks[o.checkId]) put('checks', { ...st.checks[o.checkId], expId: o.id });
+    toast(isNew ? `獲得一筆紀錄：${o.cur === 'TWD' ? 'NT$' : '¥'}${Math.round(o.amt || 0).toLocaleString('zh-TW')}` : '記錄完成！');
   }, isNew ? null : () => { del('expenses', x.id); toast('已刪除這筆花費'); }, '刷卡的話可以把匯率改成帳單上的實際匯率。');
 }
 /** 換匯紀錄 for the cash wallet. */
@@ -256,6 +258,34 @@ export function editPhrase(p, sits) {
     { k: 'ja', l: '日文（可以從 Google 翻譯複製貼上）', req: 1, area: 1, rows: 2 },
     { k: 'ro', l: '羅馬拼音（可空白）' },
   ], { cat: '自訂', ...p }, (o) => { delete o.own; put('phrases', o); toast(isNew ? '學會新咒語了！' : '記錄完成！'); }, isNew ? null : () => { del('phrases', p.id); toast('已刪除'); }, '「___」可以當作填空的位置。');
+}
+
+/** A packing or shopping list item. */
+export function editCheck(c) {
+  const isNew = !c.id; const buy = c.list === 'buy';
+  const fam = members().map((m) => m.name);
+  const fields = buy ? [
+    [{ k: 'text', l: '商品名稱', req: 1 }, { k: 'qty', l: '數量', t: 'number' }],
+    { k: 'nameJa', l: '日文名稱（給店員看）', ph: '例：アリナミンEXプラス' },
+    [{ k: 'group', l: '在哪種店買', opts: SHOPS }, { k: 'area', l: '地區／分店', ph: '例：金澤 近江町' }],
+    { k: 'forWhom', l: '幫誰買（親友名字＝代購）', ph: ['自己家', ...fam].join('、') },
+    [{ k: 'budget', l: '預算（每個，日圓）', t: 'number' }, { k: 'price', l: '實際花了（日圓）', t: 'number' }],
+    [{ k: 'done', l: '已經買到', check: 1 }, { k: 'reimbursed', l: '代購已收款', check: 1 }],
+    { k: 'photo', l: '商品照片（直接拿給店員看）', photo: 1 },
+    { k: 'note', l: '備註' },
+  ] : [
+    [{ k: 'text', l: '東西', req: 1 }, { k: 'qty', l: '數量', t: 'number' }],
+    [{ k: 'group', l: '分類', opts: PACK_GROUPS }, { k: 'owner', l: '誰的', opts: [['', '公用'], ...memberOpts()] }],
+    { k: 'bag', l: '放哪個行李', opts: [['', '（還沒決定）'], ...Object.entries(BAGS)] },
+    [{ k: 'done', l: '已打包', check: 1 }, { k: 'back', l: '回程已收回', check: 1 }],
+    { k: 'note', l: '備註' },
+  ];
+  openForm(isNew ? (buy ? '新增要買的東西' : '新增行李') : (buy ? '購物清單' : '行李清單'), fields, { qty: 1, ...c }, (o) => { o.qty = +o.qty || 1; put('checks', o); toast('記錄完成！'); }, isNew ? null : () => { del('checks', c.id); toast('已刪除'); });
+}
+/** A bought item's price as an expense. */
+export function buyToExpense(c) {
+  const cat = { 藥妝店: '藥妝', 伴手禮店: '伴手禮' }[c.group] || '購物';
+  editExpense({ ...quickDefaults(), method: 'card', amt: +c.price || '', cat, title: c.text, note: c.forWhom ? `幫 ${c.forWhom} 買` : '', checkId: c.id });
 }
 
 export function editMember(m) {

@@ -150,6 +150,8 @@ export function put(col, o) {
   if (LOCAL.includes(col)) (loc[col] = loc[col] || {})[o.id] = o; else loc.edits[col][o.id] = o;
   save(); build(); emit(); return o;
 }
+/** Save several items with one redraw. */
+export function putMany(col, list) { list.forEach((o) => { if (!o.id) o.id = uid(); if (LOCAL.includes(col)) (loc[col] = loc[col] || {})[o.id] = o; else loc.edits[col][o.id] = o; }); save(); build(); emit(); }
 export function del(col, id) {
   if (LOCAL.includes(col)) delete loc[col][id];
   else { delete loc.edits[col][id]; if ((base[col] || []).some((x) => x.id === id) && !loc.del[col].includes(id)) loc.del[col].push(id); }

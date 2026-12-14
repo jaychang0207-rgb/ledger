@@ -1,5 +1,5 @@
 {
- "rev": 5,
+ "rev": 6,
  "updated": "2026-12-13",
  "trip": {
   "name": "日本家族大冒險",
@@ -850,148 +850,746 @@
  ],
  "checks": [
   {
-   "id": "c0",
+   "id": "pk0-m1",
    "list": "pack",
+   "text": "護照（效期超過回國日）",
    "group": "證件・錢",
-   "text": "護照",
+   "owner": "m1",
+   "bag": "personal",
+   "qty": 1,
    "done": false,
-   "who": ""
+   "back": false
   },
   {
-   "id": "c1",
+   "id": "pk0-m2",
    "list": "pack",
+   "text": "護照（效期超過回國日）",
    "group": "證件・錢",
-   "text": "日圓現金",
+   "owner": "m2",
+   "bag": "personal",
+   "qty": 1,
    "done": false,
-   "who": ""
+   "back": false
+  },
+  {
+   "id": "pk0-m3",
+   "list": "pack",
+   "text": "護照（效期超過回國日）",
+   "group": "證件・錢",
+   "owner": "m3",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk0-m4",
+   "list": "pack",
+   "text": "護照（效期超過回國日）",
+   "group": "證件・錢",
+   "owner": "m4",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk1-m1",
+   "list": "pack",
+   "text": "Visit Japan Web QR Code 截圖",
+   "group": "證件・錢",
+   "owner": "m1",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk1-m2",
+   "list": "pack",
+   "text": "Visit Japan Web QR Code 截圖",
+   "group": "證件・錢",
+   "owner": "m2",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk1-m3",
+   "list": "pack",
+   "text": "Visit Japan Web QR Code 截圖",
+   "group": "證件・錢",
+   "owner": "m3",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk1-m4",
+   "list": "pack",
+   "text": "Visit Japan Web QR Code 截圖",
+   "group": "證件・錢",
+   "owner": "m4",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
   },
   {
    "id": "c2",
    "list": "pack",
-   "group": "證件・錢",
    "text": "信用卡",
+   "group": "證件・錢",
+   "owner": "",
+   "bag": "personal",
+   "qty": 1,
    "done": false,
-   "who": ""
+   "back": false
+  },
+  {
+   "id": "c1",
+   "list": "pack",
+   "text": "日圓現金",
+   "group": "證件・錢",
+   "owner": "",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk4-m1",
+   "list": "pack",
+   "text": "IC 卡（Suica／ICOCA）",
+   "group": "證件・錢",
+   "owner": "m1",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk4-m2",
+   "list": "pack",
+   "text": "IC 卡（Suica／ICOCA）",
+   "group": "證件・錢",
+   "owner": "m2",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk4-m3",
+   "list": "pack",
+   "text": "IC 卡（Suica／ICOCA）",
+   "group": "證件・錢",
+   "owner": "m3",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk4-m4",
+   "list": "pack",
+   "text": "IC 卡（Suica／ICOCA）",
+   "group": "證件・錢",
+   "owner": "m4",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk5",
+   "list": "pack",
+   "text": "旅遊保險單",
+   "group": "證件・錢",
+   "owner": "",
+   "bag": "carry",
+   "qty": 1,
+   "done": false,
+   "back": false
   },
   {
    "id": "c3",
    "list": "pack",
-   "group": "證件・錢",
    "text": "網卡／eSIM",
+   "group": "電子產品",
+   "owner": "",
+   "bag": "carry",
+   "qty": 1,
    "done": false,
-   "who": ""
+   "back": false
   },
   {
-   "id": "c4",
+   "id": "pk7-m1",
    "list": "pack",
-   "group": "3C・保暖",
-   "text": "充電器・行動電源",
+   "text": "手機充電器",
+   "group": "電子產品",
+   "owner": "m1",
+   "bag": "carry",
+   "qty": 1,
    "done": false,
-   "who": ""
+   "back": false
   },
   {
-   "id": "c5",
+   "id": "pk7-m2",
    "list": "pack",
-   "group": "3C・保暖",
-   "text": "手套・圍巾・毛帽",
+   "text": "手機充電器",
+   "group": "電子產品",
+   "owner": "m2",
+   "bag": "carry",
+   "qty": 1,
    "done": false,
-   "who": ""
+   "back": false
   },
   {
-   "id": "c6",
+   "id": "pk7-m3",
    "list": "pack",
-   "group": "衣物",
+   "text": "手機充電器",
+   "group": "電子產品",
+   "owner": "m3",
+   "bag": "carry",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk7-m4",
+   "list": "pack",
+   "text": "手機充電器",
+   "group": "電子產品",
+   "owner": "m4",
+   "bag": "carry",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk8-m1",
+   "list": "pack",
+   "text": "行動電源",
+   "group": "電子產品",
+   "owner": "m1",
+   "bag": "carry",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk8-m2",
+   "list": "pack",
+   "text": "行動電源",
+   "group": "電子產品",
+   "owner": "m2",
+   "bag": "carry",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk8-m3",
+   "list": "pack",
+   "text": "行動電源",
+   "group": "電子產品",
+   "owner": "m3",
+   "bag": "carry",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk8-m4",
+   "list": "pack",
+   "text": "行動電源",
+   "group": "電子產品",
+   "owner": "m4",
+   "bag": "carry",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk9-m1",
+   "list": "pack",
    "text": "發熱衣",
+   "group": "保暖",
+   "owner": "m1",
+   "bag": "checked",
+   "qty": 1,
    "done": false,
-   "who": ""
+   "back": false
+  },
+  {
+   "id": "pk9-m2",
+   "list": "pack",
+   "text": "發熱衣",
+   "group": "保暖",
+   "owner": "m2",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk9-m3",
+   "list": "pack",
+   "text": "發熱衣",
+   "group": "保暖",
+   "owner": "m3",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk9-m4",
+   "list": "pack",
+   "text": "發熱衣",
+   "group": "保暖",
+   "owner": "m4",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk10-m1",
+   "list": "pack",
+   "text": "羽絨外套",
+   "group": "保暖",
+   "owner": "m1",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk10-m2",
+   "list": "pack",
+   "text": "羽絨外套",
+   "group": "保暖",
+   "owner": "m2",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk10-m3",
+   "list": "pack",
+   "text": "羽絨外套",
+   "group": "保暖",
+   "owner": "m3",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk10-m4",
+   "list": "pack",
+   "text": "羽絨外套",
+   "group": "保暖",
+   "owner": "m4",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk11-m1",
+   "list": "pack",
+   "text": "手套・圍巾・毛帽",
+   "group": "保暖",
+   "owner": "m1",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk11-m2",
+   "list": "pack",
+   "text": "手套・圍巾・毛帽",
+   "group": "保暖",
+   "owner": "m2",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk11-m3",
+   "list": "pack",
+   "text": "手套・圍巾・毛帽",
+   "group": "保暖",
+   "owner": "m3",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk11-m4",
+   "list": "pack",
+   "text": "手套・圍巾・毛帽",
+   "group": "保暖",
+   "owner": "m4",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
   },
   {
    "id": "c7",
    "list": "pack",
-   "group": "衣物",
    "text": "暖暖包",
+   "group": "保暖",
+   "owner": "",
+   "bag": "checked",
+   "qty": 1,
    "done": false,
-   "who": ""
+   "back": false
   },
   {
-   "id": "c8",
+   "id": "pk13-m1",
    "list": "pack",
-   "group": "藥品・保養",
-   "text": "常備藥",
-   "done": false,
-   "who": ""
-  },
-  {
-   "id": "c9",
-   "list": "pack",
-   "group": "藥品・保養",
-   "text": "保濕乳液・護唇膏",
-   "done": false,
-   "who": ""
-  },
-  {
-   "id": "x1",
-   "list": "pack",
-   "group": "衣物",
    "text": "防滑防水的鞋（合掌村、北陸積雪）",
+   "group": "衣物",
+   "owner": "m1",
+   "bag": "personal",
+   "qty": 1,
    "done": false,
-   "who": ""
+   "back": false
+  },
+  {
+   "id": "pk13-m2",
+   "list": "pack",
+   "text": "防滑防水的鞋（合掌村、北陸積雪）",
+   "group": "衣物",
+   "owner": "m2",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk13-m3",
+   "list": "pack",
+   "text": "防滑防水的鞋（合掌村、北陸積雪）",
+   "group": "衣物",
+   "owner": "m3",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk13-m4",
+   "list": "pack",
+   "text": "防滑防水的鞋（合掌村、北陸積雪）",
+   "group": "衣物",
+   "owner": "m4",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk14-m1",
+   "list": "pack",
+   "text": "換洗衣物",
+   "group": "衣物",
+   "owner": "m1",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk14-m2",
+   "list": "pack",
+   "text": "換洗衣物",
+   "group": "衣物",
+   "owner": "m2",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk14-m3",
+   "list": "pack",
+   "text": "換洗衣物",
+   "group": "衣物",
+   "owner": "m3",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk14-m4",
+   "list": "pack",
+   "text": "換洗衣物",
+   "group": "衣物",
+   "owner": "m4",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk15-m1",
+   "list": "pack",
+   "text": "睡衣",
+   "group": "衣物",
+   "owner": "m1",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk15-m2",
+   "list": "pack",
+   "text": "睡衣",
+   "group": "衣物",
+   "owner": "m2",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk15-m3",
+   "list": "pack",
+   "text": "睡衣",
+   "group": "衣物",
+   "owner": "m3",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk15-m4",
+   "list": "pack",
+   "text": "睡衣",
+   "group": "衣物",
+   "owner": "m4",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
   },
   {
    "id": "x2",
    "list": "pack",
-   "group": "衣物",
    "text": "摺疊傘（金澤冬天常下雨雪）",
+   "group": "其他",
+   "owner": "",
+   "bag": "carry",
+   "qty": 1,
    "done": false,
-   "who": ""
+   "back": false
+  },
+  {
+   "id": "c9",
+   "list": "pack",
+   "text": "保濕乳液・護唇膏",
+   "group": "盥洗・保養",
+   "owner": "",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk18-m1",
+   "list": "pack",
+   "text": "牙刷・牙膏",
+   "group": "盥洗・保養",
+   "owner": "m1",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk18-m2",
+   "list": "pack",
+   "text": "牙刷・牙膏",
+   "group": "盥洗・保養",
+   "owner": "m2",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk18-m3",
+   "list": "pack",
+   "text": "牙刷・牙膏",
+   "group": "盥洗・保養",
+   "owner": "m3",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk18-m4",
+   "list": "pack",
+   "text": "牙刷・牙膏",
+   "group": "盥洗・保養",
+   "owner": "m4",
+   "bag": "checked",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "c8",
+   "list": "pack",
+   "text": "常備藥（感冒、腸胃、止痛）",
+   "group": "藥品",
+   "owner": "",
+   "bag": "carry",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk20-m1",
+   "list": "pack",
+   "text": "個人用藥",
+   "group": "藥品",
+   "owner": "m1",
+   "bag": "carry",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk20-m2",
+   "list": "pack",
+   "text": "個人用藥",
+   "group": "藥品",
+   "owner": "m2",
+   "bag": "carry",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk20-m3",
+   "list": "pack",
+   "text": "個人用藥",
+   "group": "藥品",
+   "owner": "m3",
+   "bag": "carry",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk20-m4",
+   "list": "pack",
+   "text": "個人用藥",
+   "group": "藥品",
+   "owner": "m4",
+   "bag": "carry",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk21",
+   "list": "pack",
+   "text": "摺疊購物袋",
+   "group": "其他",
+   "owner": "",
+   "bag": "carry",
+   "qty": 1,
+   "done": false,
+   "back": false
+  },
+  {
+   "id": "pk22",
+   "list": "pack",
+   "text": "筆（填表用）",
+   "group": "其他",
+   "owner": "",
+   "bag": "personal",
+   "qty": 1,
+   "done": false,
+   "back": false
   },
   {
    "id": "c10",
    "list": "buy",
-   "group": "藥妝",
    "text": "合利他命",
-   "done": false,
-   "who": ""
+   "nameJa": "アリナミンEXプラス",
+   "group": "藥妝店",
+   "qty": 1,
+   "forWhom": "",
+   "done": false
   },
   {
    "id": "c11",
    "list": "buy",
-   "group": "藥妝",
    "text": "面速力達母",
-   "done": false,
-   "who": ""
+   "nameJa": "メンソレータム",
+   "group": "藥妝店",
+   "qty": 1,
+   "forWhom": "",
+   "done": false
   },
   {
    "id": "c15",
    "list": "buy",
-   "group": "藥妝",
    "text": "兒童用感冒藥",
-   "done": false,
-   "who": ""
+   "nameJa": "子供用かぜ薬",
+   "group": "藥妝店",
+   "qty": 1,
+   "forWhom": "",
+   "done": false
   },
   {
    "id": "b0",
    "list": "buy",
-   "group": "伴手禮",
    "text": "名古屋 青柳ういろう",
-   "done": false,
-   "who": ""
+   "nameJa": "青柳ういろう",
+   "group": "伴手禮店",
+   "qty": 1,
+   "forWhom": "",
+   "done": false
   },
   {
    "id": "b1",
    "list": "buy",
-   "group": "伴手禮",
    "text": "金箔伴手禮（金澤）",
-   "done": false,
-   "who": ""
+   "nameJa": "金箔のお土産",
+   "group": "伴手禮店",
+   "qty": 1,
+   "forWhom": "",
+   "done": false
   },
   {
    "id": "b2",
    "list": "buy",
-   "group": "伴手禮",
    "text": "白蝦仙貝（富山）",
-   "done": false,
-   "who": ""
+   "nameJa": "白えびせんべい",
+   "group": "伴手禮店",
+   "qty": 1,
+   "forWhom": "",
+   "done": false
   }
  ]
 }

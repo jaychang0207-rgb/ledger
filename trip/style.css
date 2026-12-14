@@ -139,7 +139,7 @@ select option{background:#1a2475}
 .chk input{appearance:none;-webkit-appearance:none;width:24px;height:24px;min-height:0;padding:0;border:3px solid var(--frame);border-radius:3px;background:#0b1040;flex:none;display:grid;place-items:center;margin:0}
 .chk input:checked{background:var(--ok)}
 .chk input:checked::after{content:"";width:8px;height:8px;background:#0b1040}
-.chk .done span{text-decoration:line-through;color:var(--mute)}
+.chk .done label>span{text-decoration:line-through;color:var(--mute)}
 .chk .x{border:0;background:none;color:var(--mute);cursor:pointer;min-width:44px;min-height:44px;font-size:20px}
 .prog{height:18px;background:#0b1040;border:3px solid var(--frame);border-radius:4px;overflow:hidden;margin:4px 0 4px;box-shadow:0 0 0 2px var(--edge)}
 .prog i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--sky) 0 8px,#4fb0e6 8px 10px)}
@@ -492,3 +492,26 @@ dialog.convo::backdrop{background:var(--bg)}
 .qcats .btn{font-size:14px;letter-spacing:0;white-space:nowrap}
 .qamt input{appearance:textfield}
 .qamt input::-webkit-inner-spin-button,.qamt input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* part 7: lists */
+.ptabs button small{font-size:11px;opacity:.85}
+.pmode{margin-bottom:6px}
+.chk li{flex-wrap:wrap;column-gap:8px}
+.chk li .meta{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.chk .qty{color:var(--gold);font-weight:700}
+.chk label small.ja{display:block;font-size:13px;color:var(--sky)}
+.chk .x.ed{font-size:16px}
+.chip.own{border-color:var(--sky);color:var(--sky)}
+.chip.bag-checked{border-color:#c58cff;color:#d9b8ff}
+.chip.bag-carry{border-color:var(--ok);color:var(--ok)}
+.chip.bag-personal{border-color:var(--gold);color:var(--gold)}
+.bagw{flex-basis:100%;margin:-4px 0 8px 36px;font-size:13px}
+.bagw.bad{color:#ffb3b3;font-weight:700}
+.bagw.info{color:var(--mute)}
+.brow{flex-basis:100%;margin:-2px 0 10px 36px;align-items:center}
+.brow:empty{display:none}
+.brow .paid{font-size:14px;color:var(--ink)}
+.brow .paid input{width:22px;height:22px}
+.tplbox,.backnote{margin-top:16px}
+.backnote{margin:10px 0 12px;border-color:var(--gold)}
+.backnote p{margin:0}
+#big .bigimg{display:block;max-width:100%;max-height:40vh;margin:0 auto 14px;border-radius:6px;object-fit:contain}

@@ -7,7 +7,8 @@ import { editPhrase } from './forms.js';
 import { editEvent, newEvent, editDay, editExpense, editCard, editMember, SECS, duplicateEvent, moveEvent, costToExpense, editBalance, hotelToExpense } from './forms.js';
 import { cardSheet, cardLine } from './views/travel.js';
 import { quickSheet, quickDefaults, csvText } from './views/money.js';
-import { editCash } from './forms.js';
+import { editCash, editCheck, buyToExpense } from './forms.js';
+import { templateItems } from './views/lists.js';
 import { seal, collect } from './secret.js';
 import { ui } from './state.js';
 import { renderToday } from './views/today.js';
@@ -77,7 +78,7 @@ sceneRO.observe($('world'));
 function fabAction() {
   if (S.readOnly()) return null;
   if (view === 'plan' || view === 'map') return ['新增任務', () => newEvent(view === 'plan' && ui.planMode === 'idea' ? '' : S.days()[ui.cur]?.date)];
-  if (view === 'more' && sub === 'list') return ['新增項目', () => $('qaText')?.focus()];
+  if (view === 'more' && sub === 'list') return ['新增項目', () => editCheck(ui.list === 'buy' ? { list: 'buy', group: '藥妝店', text: '' } : { list: 'pack', group: '其他', owner: ui.packWho && ui.packWho !== 'all' ? ui.packWho : '', text: '' })];
   if (view === 'more' && sub === 'info') return ['新增資訊', () => editCard({ sec: 'ticket', title: '', lines: '', link: '' })];
   if (view === 'more' && sub === 'move') return ['新增鐵路', () => editCard({ sec: 'train', date: S.days()[S.focusIndex()]?.date })];
   if (view === 'more' && sub === 'inn') return ['新增住宿', () => editCard({ sec: 'hotel' })];
@@ -142,7 +143,8 @@ function showDriver(id) {
 
 // ---------- clicks ----------
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-qcat],[data-qmore],[data-qcur],[data-newcash],[data-cashe],[data-fav],[data-fillsheet],[data-fill],[data-acard],[data-convo],[data-editphrase],[data-newphrase],[data-mic],[data-retr],[data-savetr],[data-trall],[data-mapk],[data-locate],[data-mapgo],[data-pick],[data-pickcancel],[data-mapclose],[data-d],[data-go],[data-id],[data-item],[data-cs],[data-bal],[data-hcost],[data-staff],[data-pm],[data-copytext],[data-showitem],[data-edititem],[data-cost],[data-dup],[data-up],[data-down],[data-clr],[data-editday],[data-card],[data-newcard],[data-driver],[data-exp],[data-ef],[data-ls],[data-rm],[data-mapf],[data-talk],[data-say],[data-show],[data-copy],[data-quick],[data-member],[data-newmember],[data-edittrip],[data-font],[data-elder]');
+  const bl = e.target.closest('[data-golist]'); if (bl) { ui.list = 'pack'; ui.packMode = bl.dataset.golist; ui.packWho = 'all'; }
+  const t = e.target.closest('[data-pw],[data-pmode],[data-backreset],[data-tpl],[data-editck],[data-clerk],[data-buyexp],[data-qcat],[data-qmore],[data-qcur],[data-newcash],[data-cashe],[data-fav],[data-fillsheet],[data-fill],[data-acard],[data-convo],[data-editphrase],[data-newphrase],[data-mic],[data-retr],[data-savetr],[data-trall],[data-mapk],[data-locate],[data-mapgo],[data-pick],[data-pickcancel],[data-mapclose],[data-d],[data-go],[data-id],[data-item],[data-cs],[data-bal],[data-hcost],[data-staff],[data-pm],[data-copytext],[data-showitem],[data-edititem],[data-cost],[data-dup],[data-up],[data-down],[data-clr],[data-editday],[data-card],[data-newcard],[data-driver],[data-exp],[data-ef],[data-ls],[data-rm],[data-mapf],[data-talk],[data-say],[data-show],[data-copy],[data-quick],[data-member],[data-newmember],[data-edittrip],[data-font],[data-elder]');
   if (!t) return; const d = t.dataset; const ro = S.readOnly();
   if (d.d != null) { ui.cur = +d.d; ui.planMode = 'day'; if (view !== 'plan') location.hash = 'plan'; else { render(); scrollTo(0, 0); } return; }
   if (d.pm) { ui.planMode = d.pm; render(); return; }
@@ -163,6 +165,9 @@ document.addEventListener('click', (e) => {
   if (d.driver) { closeSheet(); return showDriver(d.driver); }
   if (d.ef != null) { ui.expF = d.ef; render(); return; }
   if (d.ls) { ui.list = d.ls; render(); return; }
+  if (d.pw != null) { ui.packWho = d.pw; render(); return; }
+  if (d.pmode) { ui.packMode = d.pmode; render(); if (d.pmode === 'back') toast('回程模式：打勾＝已經收回行李'); return; }
+  if (d.clerk) { const c = S.st.checks[d.clerk]; if (c) showBig([{ t: c.nameJa || c.text, cls: 'ja huge' }, { t: 'これはありますか？', cls: 'ja' }, { t: `${c.text}${+c.qty > 1 ? ` ×${c.qty}` : ''}・請問有這個嗎？`, cls: 'zh' }], `${c.nameJa || ''}はありますか？`, c.photo); return; }
   if (d.mapf) { ui.mapF = d.mapf; render(); return; }
   if (d.talk) { ui.talkCat = d.talk; render(); return; }
   if (d.say) { const p = phrase(d.say); if (p) speak(p.ja); return; }
@@ -197,6 +202,10 @@ document.addEventListener('click', (e) => {
   if (d.qmore != null) { const v = +$('qAmt').value; closeSheet(); return editExpense({ ...quickDefaults(), amt: v || '', cat: '餐飲', title: '' }); }
   if (d.qcur != null) { ui.qCur = ui.qCur === 'TWD' ? 'JPY' : 'TWD'; t.textContent = ui.qCur === 'TWD' ? 'NT$' : '¥'; $('qAmt').focus(); return; }
   if (d.newcash != null) return editCash({});
+  if (d.editck) { const c = S.st.checks[d.editck]; return c && editCheck(c); }
+  if (d.buyexp) { const c = S.st.checks[d.buyexp]; return c && buyToExpense(c); }
+  if (d.tpl != null) { const add = templateItems(); if (!add.length) { toast('範本裡的東西都已經在清單上了'); return; } S.putMany('checks', add); ui.packWho = 'all'; toast(`加入了 ${add.length} 樣東西`); return; }
+  if (d.backreset != null) { const xs = S.arr('checks').filter((c) => c.list === 'pack' && c.back); if (!xs.length) { toast('目前沒有打勾的'); return; } S.putMany('checks', xs.map((c) => ({ ...c, back: false }))); toast('已清空，可以重新檢查'); return; }
   if (d.cashe) { const c = S.st.cash[d.cashe]; return c && editCash(c); }
   if (d.member) return editMember(S.st.members[d.member]);
   if (d.newmember != null) return editMember({});
@@ -207,7 +216,7 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('change', (e) => {
   const id = e.target.dataset?.ck;
-  if (id) { S.put('checks', { ...S.st.checks[id], done: e.target.checked }); return; }
+  if (id) { if (S.readOnly() && e.target.dataset.fld === 'reimbursed') return; S.put('checks', { ...S.st.checks[id], [e.target.dataset.fld || 'done']: e.target.checked }); return; }
   if (e.target.id === 'meSel') { S.setPrefs({ me: e.target.value }); toast('已設定'); }
   const mv = e.target.dataset?.moveto ?? e.target.dataset?.sched;
   if (mv != null && !S.readOnly()) { const it = S.st.events[mv]; const to = e.target.value; if (!it || to === '__' || (e.target.dataset.sched != null && !to)) return; if (e.target.dataset.moveto) closeSheet(); moveEvent(it, to); }
@@ -216,7 +225,7 @@ document.addEventListener('submit', (e) => {
   if (e.target.id === 'qexp') { e.preventDefault(); toast('再點一個分類就記好了'); return; }
   if (e.target.id === 'qa') {
     e.preventDefault(); const v = $('qaText').value.trim(); if (!v) return;
-    S.put('checks', { list: ui.list, group: $('qaGroup').value, text: v, done: false }); setTimeout(() => $('qaText')?.focus(), 0);
+    S.put('checks', ui.list === 'buy' ? { list: 'buy', group: $('qaGroup').value, text: v, qty: 1, done: false } : { list: 'pack', group: $('qaGroup').value, text: v, qty: 1, owner: ui.packWho && ui.packWho !== 'all' ? ui.packWho : '', bag: '', done: false, back: false }); setTimeout(() => $('qaText')?.focus(), 0);
   }
   if (e.target.id === 'trForm') { e.preventDefault(); openTranslate($('trText').dataset.lang === 'ja-JP' ? 'ja' : 'zh-TW', $('trText').dataset.lang === 'ja-JP' ? 'zh-TW' : 'ja'); }
   if (e.target.id === 'fillForm') { e.preventDefault(); const v = $('fillIn').value.trim(); if (!v) { toast('請先輸入要填的字'); return; } showPhrase(e.target.dataset.pid, v, v); }

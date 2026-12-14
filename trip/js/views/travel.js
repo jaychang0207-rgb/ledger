@@ -42,7 +42,7 @@ export const cardRow = (c, extra = '') => `<li>${icon(SECICON[c.sec] || 'mark', 
 export function reminders(date) {
   const out = []; const tmr = addDays(date, 1);
   cards('hotel').forEach((c) => {
-    if (c.checkOut === date) out.push({ t: `今天${c.checkOutTime ? ` ${c.checkOutTime} 前` : ''}從「${c.title}」退房，大件行李可以請櫃台寄放`, id: c.id, cls: 'warn' });
+    if (c.checkOut === date) out.push({ t: `今天${c.checkOutTime ? ` ${c.checkOutTime} 前` : ''}從「${c.title}」退房，大件行李可以請櫃台寄放`, id: c.id, cls: 'warn' }, { t: '退房前打開「道具欄 → 回程模式」，確認沒有東西留在房間', go: '#more-list', mode: 'back' });
     if (c.checkIn === date) out.push({ t: `今天入住「${c.title}」${c.checkInTime ? `（${c.checkInTime} 起）` : ''}`, id: c.id });
   });
   cards('flight').forEach((c) => {

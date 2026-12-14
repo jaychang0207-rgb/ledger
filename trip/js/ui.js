@@ -64,8 +64,8 @@ export function initDialog() {
 }
 
 /** Full-screen card to show a driver, clerk or station staff. lines: [{t, cls}] */
-export function showBig(lines, speakText) {
-  $('bigBody').innerHTML = lines.map((l) => `<p class="${l.cls || ''}">${esc(l.t)}</p>`).join('');
+export function showBig(lines, speakText, img) {
+  $('bigBody').innerHTML = (img ? `<img class="bigimg" src="${esc(img)}" alt="">` : '') + lines.map((l) => `<p class="${l.cls || ''}">${esc(l.t)}</p>`).join('');
   $('bigSpeak').hidden = !speakText || !('speechSynthesis' in window);
   $('bigSpeak').onclick = () => speak(speakText);
   $('big').showModal();

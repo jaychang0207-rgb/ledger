@@ -5,6 +5,7 @@ import { icon, memberSprite } from '../sprites.js';
 import { CATS, SECS, SECRPG } from '../forms.js';
 import { movePage, innPage, lockPage } from './travel.js';
 import { moneyPage } from './money.js';
+import { listPage } from './lists.js';
 import { ui } from '../state.js';
 
 export const PAGES = {
@@ -33,17 +34,7 @@ export function renderMore(sub) {
     el.innerHTML = `<h2>更多<small>其他功能</small></h2><div class="menu">${keys.map((k) => `<a class="win mitem ${k === 'sos' ? 'sos' : ''}" href="#more-${k}">${icon(PAGES[k][2], 'ic-lg')}<b class="px">${PAGES[k][0]}</b><span>${PAGES[k][1]}</span></a>`).join('')}</div>`;
     return;
   }
-  el.innerHTML = title(sub) + ({ money: moneyPage, list, info, sos, party, rate: rateP, trip, prefs, save, move: movePage, inn: innPage, lock: lockPage })[sub]();
-}
-
-function list() {
-  const it = arr('checks').filter((c) => c.list === ui.list); const dn = it.filter((c) => c.done).length; const ro = readOnly();
-  const gs = [...new Set(it.map((c) => c.group || '其他'))];
-  const seg = `<div class="seg">${[['pack', '行李清單'], ['buy', '購物清單']].map(([v, n]) => `<button type="button" data-ls="${v}" class="${ui.list === v ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-  const prog = `<div class="prog"><i style="width:${it.length ? (dn / it.length) * 100 : 0}%"></i></div><p class="note" style="margin:6px 0 0">${it.length ? `已準備 ${dn} / ${it.length} 項${dn === it.length ? '，全部到手！' : ''}` : ''}</p>`;
-  const groups = (it.length ? '' : '<p class="empty">清單是空的</p>') + gs.map((g) => { const gi = it.filter((c) => (c.group || '其他') === g); return `<h3>${esc(g)} <small>${gi.filter((c) => c.done).length}/${gi.length}</small></h3><ul class="chk">${gi.map((c) => `<li class="${c.done ? 'done' : ''}"><label><input type="checkbox" data-ck="${esc(c.id)}" ${c.done ? 'checked' : ''}><span>${esc(c.text)}</span></label>${ro ? '' : `<button type="button" class="x" data-rm="${esc(c.id)}" aria-label="刪除 ${esc(c.text)}">×</button>`}</li>`).join('')}</ul>`; }).join('');
-  const qa = ro ? '' : `<form class="qa" id="qa"><input id="qaText" placeholder="新增項目，例如：暖暖包" aria-label="新增項目"><select id="qaGroup" aria-label="分類">${[...new Set([...gs, ui.list === 'pack' ? '衣物' : '伴手禮', '其他'])].map((g) => `<option>${esc(g)}</option>`).join('')}</select><button class="btn pri" type="submit">加入</button></form>`;
-  return seg + prog + groups + qa;
+  el.innerHTML = title(sub) + ({ money: moneyPage, list: listPage, info, sos, party, rate: rateP, trip, prefs, save, move: movePage, inn: innPage, lock: lockPage })[sub]();
 }
 
 function info() {
