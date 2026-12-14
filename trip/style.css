@@ -515,3 +515,74 @@ dialog.convo::backdrop{background:var(--bg)}
 .backnote{margin:10px 0 12px;border-color:var(--gold)}
 .backnote p{margin:0}
 #big .bigimg{display:block;max-width:100%;max-height:40vh;margin:0 auto 14px;border-radius:6px;object-fit:contain}
+
+/* part 8: 冒險手冊 (documents) + 求救訊號 */
+.docs{list-style:none;margin:0;padding:6px 12px}
+.docs li.doc{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:2px dashed rgba(244,244,255,.25)}
+.docs li.doc:last-child{border-bottom:0}
+.docs .dbtn{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit}
+.dimg{flex:none;width:56px;height:56px;border-radius:6px;border:2px solid var(--frame);background:#fff;object-fit:cover;display:grid;place-items:center}
+.dimg.ico{background:#0b1040}
+.dimg.pdf,.fthumb .pdf{background:#c33d4d;color:#fff;font-size:15px}
+.dtx{display:grid;gap:4px;min-width:0}
+.dtx b{font-size:16px;line-height:1.35}
+.chip.ok{border-color:var(--ok);color:var(--ok)}
+.chip.blank{border-style:dashed;color:var(--mute)}
+.docs .show{flex:none}
+.dtabs button small{opacity:.75}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.fthumb,.fadd{display:grid;gap:4px;justify-items:center;align-content:start;background:#0b1040;border:2px solid var(--frame);border-radius:6px;padding:6px;cursor:pointer;color:inherit;min-height:120px}
+.fthumb img,.fthumb .pdf{width:100%;height:84px;object-fit:cover;border-radius:4px;display:grid;place-items:center}
+.fthumb img{background:#fff}
+.fthumb small,.fadd small{font-size:12px;line-height:1.3;color:var(--mute);max-width:100%}
+.fthumb small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fadd small{text-align:center}
+.fadd{border-style:dashed;place-content:center;font-size:30px;color:var(--gold)}
+.fmissing{font-size:12px;color:var(--hp)}
+.flock{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px}
+.locked{text-align:center;padding:22px 16px}
+.locked .big-ic{margin:0}
+.locked .row{justify-content:center}
+
+/* full-screen viewer: white, so QR codes scan */
+dialog.viewer{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#fff;color:#111;display:none;grid-template-rows:auto minmax(0,1fr) auto auto}
+dialog.viewer[open]{display:grid}
+dialog.viewer::backdrop{background:#fff}
+.vbar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:#14123a;color:var(--ink)}
+.vbar b{flex:1;font-size:17px;line-height:1.3}
+#vBody{display:grid;place-items:center;padding:12px;min-height:0;overflow:auto}
+#vBody img{max-width:100%;max-height:100%;object-fit:contain}
+#vBody iframe{width:100%;height:100%;min-height:60vh;border:0}
+#vBody .btn{margin-top:12px}
+#vHint{margin:0;text-align:center;font-size:15px;color:#6a5a00;padding:0 12px}
+#vHint:empty{display:none}
+.vacts{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+
+/* PIN pad */
+.pinpad{display:grid;gap:10px;justify-items:center;text-align:center}
+.pinpad h3{margin:4px 0 0}
+.pmsg{margin:0;min-height:1.6em;color:var(--mute)}
+.pmsg.bad{color:var(--hp)}
+.dots{display:flex;gap:14px}
+.dots i{width:18px;height:18px;border:3px solid var(--frame);border-radius:50%}
+.dots i.on{background:var(--gold);border-color:var(--gold)}
+.keys9{display:grid;grid-template-columns:repeat(3,72px);gap:10px;margin-top:4px}
+.keys9 button{height:60px;font-size:26px;border:3px solid var(--frame);border-radius:8px;background:#1b2268;cursor:pointer}
+.keys9 button:active{background:var(--gold);color:#22183a}
+.pinpad .acts{justify-content:center}
+
+/* 求救訊號 */
+.calls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.call{display:grid;gap:2px;justify-items:center;text-align:center;padding:14px 8px;border:3px solid var(--frame);border-radius:8px;box-shadow:0 0 0 3px var(--edge);background:linear-gradient(180deg,#c8323f,#7a1424);color:#fff;text-decoration:none}
+.call b{font-size:44px;line-height:1.1;text-shadow:3px 3px 0 var(--edge)}
+.call span{font-size:17px;font-weight:700}
+.call small{font-size:13px;opacity:.9}
+.sayrow .btn{flex:1 1 auto}
+.meet b{font-size:18px}
+.meet .ja{margin:2px 0 0;font-family:"Noto Sans JP",sans-serif}
+.contact .ch{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.contact .ch b{font-size:16px;line-height:1.4}
+.contact .ch .chip{flex:none}
+.contact .num{display:inline-block;font-size:24px;color:var(--gold);margin-top:4px;text-decoration:none;border-bottom:2px solid var(--gold)}
+.contact .num2{display:block;width:max-content;margin-top:4px;color:var(--sky)}
+.contact .pl{display:block;margin:4px 0 0;font-size:14px;color:var(--mute)}

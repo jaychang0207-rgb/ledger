@@ -13,7 +13,7 @@ export const COLS = ['events', 'cards', 'checks', 'members', 'days', 'phrases'];
 
 const emptyLoc = () => ({
   v: 2, edits: Object.fromEntries(COLS.map((c) => [c, {}])), del: Object.fromEntries(COLS.map((c) => [c, []])),
-  expenses: {}, cash: {}, cleared: {}, trip: {}, prefs: { font: 'm', elder: false, me: '' }, lastBackup: null, seenRev: 0,
+  expenses: {}, cash: {}, files: {}, cleared: {}, trip: {}, prefs: { font: 'm', elder: false, me: '' }, lastBackup: null, seenRev: 0,
 });
 
 export let base = { rev: 0, trip: { name: '日本家族大冒險', startDate: '2027-01-25', endDate: '2027-02-02', cities: [], defaultRate: 0.21 }, members: [], days: [], events: [], cards: [], checks: [] };
@@ -37,6 +37,12 @@ function idb() {
 }
 async function idbGet(k) { const db = await idb(); return new Promise((res, rej) => { const q = db.transaction(STORE).objectStore(STORE).get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
 async function idbSet(k, v) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction(STORE, 'readwrite'); t.objectStore(STORE).put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+
+async function idbDel(k) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction(STORE, 'readwrite'); t.objectStore(STORE).delete(k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+/** Raw key/value access for files kept only on this phone (文件夾). */
+export const blobStore = { get: idbGet, set: idbSet, del: idbDel };
+/** Tell the rest of the app that this phone's data changed (after saving it). */
+export function touch() { save(); emit(); }
 
 export let storageKind = 'IndexedDB';
 let saveTimer = null;
@@ -171,14 +177,22 @@ export function changeCount() {
 }
 
 // ---------- backup ----------
-export function backupJson() { return JSON.stringify({ app: 'trip2027', version: 2, exportedAt: new Date().toISOString(), data: loc }, null, 1); }
-export function restoreJson(text) {
+/** The whole of this phone's data, files of the 文件夾 included (as data: URLs). */
+export async function backupJson() {
+  const blobs = {};
+  for (const fs of Object.values(loc.files || {})) for (const f of fs) { try { const b = await idbGet('file:' + f.id); if (b) blobs[f.id] = await toDataUrl(b); } catch { /* skip a file we cannot read */ } }
+  return JSON.stringify({ app: 'trip2027', version: 3, exportedAt: new Date().toISOString(), data: loc, blobs }, null, 1);
+}
+const toDataUrl = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+export async function restoreJson(text) {
   const j = JSON.parse(text);
   if (j.app !== 'trip2027' || !j.data || !j.data.edits) throw new Error('not a backup');
   const d = migrate(j.data);
   for (const c of COLS) { Object.assign(loc.edits[c], d.edits[c] || {}); loc.del[c] = [...new Set([...loc.del[c], ...(d.del[c] || [])])]; }
   Object.assign(loc.expenses, d.expenses || {}); loc.cash = { ...(loc.cash || {}), ...(d.cash || {}) }; loc.cleared = { ...loc.cleared, ...d.cleared };
   loc.trip = { ...d.trip, ...loc.trip };
+  for (const [cid, fs] of Object.entries(d.files || {})) { const have = new Set((loc.files[cid] || []).map((f) => f.id)); loc.files[cid] = [...(loc.files[cid] || []), ...fs.filter((f) => !have.has(f.id))]; }
+  for (const [fid, url] of Object.entries(j.blobs || {})) { try { await idbSet('file:' + fid, await (await fetch(url)).blob()); } catch { /* keep going */ } }
   save(); build(); emit();
 }
 /** 翻譯紀錄: newest first, at most 50, only on this phone. */

@@ -6,6 +6,7 @@ import { CATS, SECS, SECRPG } from '../forms.js';
 import { movePage, innPage, lockPage } from './travel.js';
 import { moneyPage } from './money.js';
 import { listPage } from './lists.js';
+import { docsPage, sosPage } from './docs.js';
 import { ui } from '../state.js';
 
 export const PAGES = {
@@ -13,8 +14,8 @@ export const PAGES = {
   list: ['道具欄', '行李與購物清單', 'bag'],
   move: ['交通', '航班、鐵路、票券、IC 卡', 'train'],
   inn: ['旅店', '每晚住哪、訂房資料', 'bed'],
-  info: ['冒險手冊', '票券、預約、證件、保險', 'book'],
-  sos: ['求救訊號', '緊急電話與家人資料', 'sos'],
+  info: ['冒險手冊', '票券、QR Code、證件、保險', 'book'],
+  sos: ['求救訊號', '緊急電話、集合點、家人資料', 'sos'],
   party: ['隊伍成員', '家人資料、顏色、權限', 'party'],
   rate: ['兌換所', '日圓台幣換算', 'potion'],
   trip: ['旅程設定', '名稱、日期、城市、匯率', 'flag'],
@@ -22,7 +23,7 @@ export const PAGES = {
   save: ['存檔與讀檔', '備份、還原、匯出', 'save'],
   lock: ['家庭密語', '訂位代號、地址加密分享', 'key'],
 };
-const ELDER_PAGES = ['sos', 'inn', 'rate', 'prefs'];
+const ELDER_PAGES = ['sos', 'info', 'inn', 'rate', 'prefs'];
 const back = '<a class="back" href="#more">◀ 更多</a>';
 const title = (k) => `${back}<h2>${PAGES[k][0]}<small>${PAGES[k][1]}</small></h2>`;
 const avatar = (m, cls = 'av') => `<span class="${cls}">${memberSprite(m, '', 'face')}</span>`;
@@ -34,23 +35,7 @@ export function renderMore(sub) {
     el.innerHTML = `<h2>更多<small>其他功能</small></h2><div class="menu">${keys.map((k) => `<a class="win mitem ${k === 'sos' ? 'sos' : ''}" href="#more-${k}">${icon(PAGES[k][2], 'ic-lg')}<b class="px">${PAGES[k][0]}</b><span>${PAGES[k][1]}</span></a>`).join('')}</div>`;
     return;
   }
-  el.innerHTML = title(sub) + ({ money: moneyPage, list: listPage, info, sos, party, rate: rateP, trip, prefs, save, move: movePage, inn: innPage, lock: lockPage })[sub]();
-}
-
-function info() {
-  const ro = readOnly();
-  return Object.entries(SECS).filter(([k]) => k === 'ticket' || k === 'doc').map(([k, n]) => { const cs = arr('cards').filter((c) => c.sec === k); return `<h3>${SECRPG[k]} <small>${n}</small></h3><div class="cards">${cs.map((c) => `<div class="card"><button type="button" class="cardbtn" data-cs="${esc(c.id)}"><b>${esc(c.title)}</b>${c.checkIn ? `<span class="pl">${md(c.checkIn)} 入住 → ${md(c.checkOut)} 退房</span>` : ''}${c.nameJa ? `<span class="ja">${esc(c.nameJa)}</span>` : ''}${c.addressJa ? `<span class="ja sm">${esc(c.addressJa)}</span>` : ''}<p>${c.lines ? esc(c.lines) : base.secret && secret.state !== 'open' ? '🔒 輸入家庭密語後顯示' : ''}</p></button>${c.nameJa || c.addressJa ? `<div class="row"><button class="btn sm" type="button" data-driver="${esc(c.id)}">給司機看</button></div>` : ''}</div>`).join('')}${ro ? '' : `<button type="button" class="btn add" data-newcard="${k}">＋ 新增${n}</button>`}</div>`; }).join('') + '<p class="note">航班、鐵路在「交通」，飯店在「旅店」。這裡的內容會用家庭密語加密後才分享，護照號碼建議只存在自己手機。</p>';
-}
-
-function sos() {
-  const tel = (n) => `<a class="num px" href="tel:${n.replace(/[^\d+]/g, '')}">${esc(n)}</a>`;
-  const fixed = [['警察', '110'], ['救護車・消防', '119'], ['日本觀光局 24 小時旅客熱線（中文可）', '050-3816-2787'], ['台北駐日經濟文化代表處（東京）', '03-3280-7811']];
-  const inn = lodgingFor(days()[focusIndex()]?.date || '');
-  const ms = members().map((m) => `<div class="win memcard">${avatar(m)}<div><b>${esc(m.name)}</b>${m.romanName ? `<span class="pl">${esc(m.romanName)}</span>` : ''}<dl>${[['電話', m.phone], ['過敏', m.allergies], ['常用藥', m.medications], ['血型', m.bloodType]].map(([a, b]) => `<dt>${a}</dt><dd>${b ? (a === '電話' ? tel(b) : esc(b)) : '<span class="blank">未填</span>'}</dd>`).join('')}</dl></div></div>`).join('');
-  return `<div class="cards">${fixed.map(([a, n]) => `<div class="card emer"><b>${a}</b>${tel(n)}</div>`).join('')}</div><p class="note">代表處與觀光局電話出發前請再到官網確認一次。點號碼可以直接撥打。</p>
-  <h3>今晚住宿 <small>走散時回這裡集合</small></h3><div class="win">${inn ? `<b>${esc(inn.title)}</b>${inn.nameJa ? `<p class="ja">${esc(inn.nameJa)}</p>` : ''}${inn.addressJa ? `<p class="ja sm">${esc(inn.addressJa)}</p>` : '<p class="note">還沒填日文地址（更多 → 旅店）</p>'}${inn.nameJa || inn.addressJa ? `<div class="row"><button class="btn sm" type="button" data-driver="${esc(inn.id)}">給司機看</button></div>` : ''}` : '<p class="empty">沒有住宿資料</p>'}</div>
-  <h3>家人資料</h3><div class="cards">${ms || '<p class="empty">還沒有成員</p>'}</div>
-  <h3>緊急日語</h3><div class="row"><button class="btn pri" type="button" data-show="ambulance">請叫救護車</button><button class="btn" type="button" data-show="lost">我們迷路了</button><button class="btn" type="button" data-show="help">請幫幫我</button><button class="btn" type="button" data-show="hospital">我想去醫院</button></div>`;
+  el.innerHTML = title(sub) + ({ money: moneyPage, list: listPage, info: docsPage, sos: sosPage, party, rate: rateP, trip, prefs, save, move: movePage, inn: innPage, lock: lockPage })[sub]();
 }
 
 function party() {
@@ -79,5 +64,5 @@ function prefs() {
 
 function save() {
   const n = changeCount();
-  return `<div class="win"><p>行程的共用版本放在 GitHub（目前第 ${base.rev} 版），大家打開都一樣。你在 App 裡的修改、記帳、打勾、成員資料只存在這支手機（${storageKind}）${n ? `，目前改過 ${n} 處行程或資訊` : ''}。換手機或清除瀏覽資料前請先存檔。</p><div class="bk"><button class="btn pri" id="backup" type="button">存檔（備份全部）</button><label class="btn" for="restoreFile">讀檔（從備份還原）</label><button class="btn" id="csv" type="button">匯出花費 CSV</button>${readOnly() ? '' : '<button class="btn" id="resetBase" type="button">還原成共用行程</button>'}</div><p class="note" id="lastBackup">${loc.lastBackup ? `上次存檔：${new Date(loc.lastBackup).toLocaleDateString('zh-TW')}` : '還沒有存檔過。'}</p></div>`;
+  return `<div class="win"><p>行程的共用版本放在 GitHub（目前第 ${base.rev} 版），大家打開都一樣。你在 App 裡的修改、記帳、打勾、成員資料只存在這支手機（${storageKind}）${n ? `，目前改過 ${n} 處行程或資訊` : ''}。換手機或清除瀏覽資料前請先存檔。</p><p class="note">存檔也會包含「冒險手冊」裡的檔案（可能有護照影本），備份檔請自己保管，不要傳到群組。</p><div class="bk"><button class="btn pri" id="backup" type="button">存檔（備份全部）</button><label class="btn" for="restoreFile">讀檔（從備份還原）</label><button class="btn" id="csv" type="button">匯出花費 CSV</button>${readOnly() ? '' : '<button class="btn" id="resetBase" type="button">還原成共用行程</button>'}</div><p class="note" id="lastBackup">${loc.lastBackup ? `上次存檔：${new Date(loc.lastBackup).toLocaleDateString('zh-TW')}` : '還沒有存檔過。'}</p></div>`;
 }

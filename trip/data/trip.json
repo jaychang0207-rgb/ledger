@@ -1,5 +1,5 @@
 {
- "rev": 6,
+ "rev": 7,
  "updated": "2026-12-13",
  "trip": {
   "name": "日本家族大冒險",
@@ -723,19 +723,37 @@
    "sec": "ticket",
    "title": "KLOOK 合掌村一日團・1/26",
    "lines": "訂單編號：\n集合時間：\n集合地點：",
-   "id": "k5"
+   "id": "k5",
+   "dtype": "admission",
+   "date": "2027-01-26",
+   "eventId": "e3",
+   "memberId": ""
   },
   {
    "sec": "doc",
    "title": "護照",
-   "lines": "有效期限需超過回國日\n號碼與到期日：",
-   "id": "k6"
+   "lines": "有效期限需超過回國日（2027/2/2）\n每個人的護照首頁拍照放進來（只存在自己手機）",
+   "id": "k6",
+   "dtype": "idcopy",
+   "memberId": ""
   },
   {
    "sec": "doc",
    "title": "旅遊平安險・不便險",
-   "lines": "保險公司：\n保單號碼：\n海外救援專線：",
-   "id": "k7"
+   "lines": "保險公司：\n保單號碼：\n海外救援電話請填在「求救訊號」",
+   "id": "k7",
+   "dtype": "insurance",
+   "memberId": ""
+  },
+  {
+   "id": "k8",
+   "sec": "ticket",
+   "dtype": "entryqr",
+   "title": "Visit Japan Web 入境 QR Code",
+   "memberId": "",
+   "date": "2027-01-25",
+   "lines": "",
+   "note": "出發前一週在 Visit Japan Web 登錄全家，每個人都有自己的 QR Code。截圖放進來，入境審查和海關都要出示。"
   },
   {
    "id": "t1",
@@ -846,6 +864,69 @@
    "fromLng": 135.4959,
    "toLat": 34.4326,
    "toLng": 135.2436
+  },
+  {
+   "id": "sos1",
+   "sec": "contact",
+   "kind": "office",
+   "seq": 1,
+   "title": "台北駐大阪經濟文化辦事處・急難救助",
+   "tel": "090-8794-4568",
+   "tel2": "06-6227-8623",
+   "hours": "急難專線 24 小時；第二支是上班時間的辦公室電話",
+   "note": "名古屋（愛知）、金澤（石川）、富山、大阪都歸大阪辦事處管。護照遺失、被捕、重大意外、緊急就醫時打。"
+  },
+  {
+   "id": "sos2",
+   "sec": "contact",
+   "kind": "office",
+   "seq": 2,
+   "title": "台北駐日經濟文化代表處（東京）・急難救助",
+   "tel": "080-1009-7179",
+   "tel2": "03-3280-7811",
+   "hours": "急難專線 24 小時；第二支是上班時間的總機",
+   "note": "大阪辦事處聯絡不上時再打這裡。"
+  },
+  {
+   "id": "sos3",
+   "sec": "contact",
+   "kind": "hotline",
+   "seq": 3,
+   "title": "外交部旅外國人急難救助全球免付費專線",
+   "tel": "001-010-800-0885-0885",
+   "tel2": "+886-800-085-095",
+   "hours": "24 小時",
+   "note": "用日本門號或公共電話撥第一支（KDDI；SoftBank 改撥 0061-010-800-0885-0885）。用台灣手機漫遊撥第二支，要付漫遊費。"
+  },
+  {
+   "id": "sos4",
+   "sec": "contact",
+   "kind": "hotline",
+   "seq": 4,
+   "title": "日本觀光局旅客熱線 Japan Visitor Hotline",
+   "tel": "050-3816-2787",
+   "hours": "24 小時，可說中文、英文",
+   "note": "生病、受傷、天災、遺失物不知道怎麼辦時可以問。"
+  },
+  {
+   "id": "sos5",
+   "sec": "contact",
+   "kind": "insurance",
+   "seq": 5,
+   "title": "旅平險・海外急難救助",
+   "tel": "",
+   "hours": "",
+   "note": "出發前把保險公司的海外救援電話和保單號碼填進來。"
+  },
+  {
+   "id": "sos6",
+   "sec": "contact",
+   "kind": "card",
+   "seq": 6,
+   "title": "信用卡掛失",
+   "tel": "",
+   "hours": "",
+   "note": "填發卡銀行的「海外掛失」電話（卡片背面有）。不要存卡號。"
   }
  ],
  "checks": [

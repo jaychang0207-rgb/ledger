@@ -9,6 +9,9 @@ import { cardSheet, cardLine } from './views/travel.js';
 import { quickSheet, quickDefaults, csvText } from './views/money.js';
 import { editCash, editCheck, buyToExpense } from './forms.js';
 import { templateItems } from './views/lists.js';
+import { openViewer, closeViewer, viewerStep, viewerDelete, pinPad, meetOf } from './views/docs.js';
+import { addFiles, removeAllFiles, hydrate, hasPin, isLocked, tryPin, setPin, lockNow } from './files.js';
+import { editMeet } from './forms.js';
 import { seal, collect } from './secret.js';
 import { ui } from './state.js';
 import { renderToday } from './views/today.js';
@@ -65,6 +68,7 @@ function render() {
   if (view === 'more') renderMore(sub);
   renderFab();
   if ($('sheet').open && ui.sheetId) { const it = ui.sheetCard ? S.st.cards[ui.sheetId] : S.st.events[ui.sheetId]; if (it) $('sheetBody').innerHTML = ui.sheetCard ? cardSheet(it, phraseIdx()) : itemSheet(it); else closeSheet(); }
+  hydrate();
   requestAnimationFrame(sceneNow);
 }
 S.onChange(render);
@@ -79,7 +83,8 @@ function fabAction() {
   if (S.readOnly()) return null;
   if (view === 'plan' || view === 'map') return ['新增任務', () => newEvent(view === 'plan' && ui.planMode === 'idea' ? '' : S.days()[ui.cur]?.date)];
   if (view === 'more' && sub === 'list') return ['新增項目', () => editCheck(ui.list === 'buy' ? { list: 'buy', group: '藥妝店', text: '' } : { list: 'pack', group: '其他', owner: ui.packWho && ui.packWho !== 'all' ? ui.packWho : '', text: '' })];
-  if (view === 'more' && sub === 'info') return ['新增資訊', () => editCard({ sec: 'ticket', title: '', lines: '', link: '' })];
+  if (view === 'more' && sub === 'info') return ['新增文件', () => editCard({ sec: 'ticket', title: '', lines: '', link: '' })];
+  if (view === 'more' && sub === 'sos') return ['新增電話', () => editCard({ sec: 'contact', kind: 'insurance' })];
   if (view === 'more' && sub === 'move') return ['新增鐵路', () => editCard({ sec: 'train', date: S.days()[S.focusIndex()]?.date })];
   if (view === 'more' && sub === 'inn') return ['新增住宿', () => editCard({ sec: 'hotel' })];
   if (view === 'more' && sub === 'lock') return null;
@@ -96,7 +101,7 @@ function search(q) {
   const hit = (...xs) => xs.some((x) => String(x || '').toLowerCase().includes(q));
   const out = [];
   S.arr('events').forEach((e) => { if (hit(e.title, e.place, e.note, e.nameJa, e.addressJa, e.bookingRef)) out.push({ t: e.title, s: `行程・${e.date ? dayLabel(e.date) : '想去清單'} ${e.time || ''} ${e.place || ''}`, go: () => { if (e.date) ui.cur = Math.max(0, S.dayIndex(e.date)); ui.planMode = e.date ? 'day' : 'idea'; if (view !== 'plan') location.hash = 'plan'; openItem(e.id); } }); });
-  S.arr('cards').forEach((c) => { if (hit(c.title, c.lines, c.nameJa, c.nameEn, c.addressJa, c.bookingRef, c.flightNo, c.fromStation, c.toStation, c.line, c.note)) out.push({ t: c.title, s: `${SECS[c.sec] || ''}・${cardLine(c)}`, go: () => openCard(c.id) }); });
+  S.arr('cards').forEach((c) => { if (hit(c.title, c.lines, c.nameJa, c.nameEn, c.addressJa, c.bookingRef, c.flightNo, c.fromStation, c.toStation, c.line, c.note, c.tel, c.hours)) out.push({ t: c.title, s: `${SECS[c.sec] || ''}・${cardLine(c)}`, go: () => openCard(c.id) }); });
   Object.values(S.st.expenses).forEach((x) => { if (hit(x.title, x.note, x.cat)) out.push({ t: `${x.title} ¥${Math.round(x.amt || 0).toLocaleString('zh-TW')}`, s: `花費・${x.date ? dayLabel(x.date) : ''}`, go: () => { location.hash = 'more-money'; } }); });
   S.arr('checks').forEach((c) => { if (hit(c.text, c.group)) out.push({ t: c.text, s: c.list === 'pack' ? '行李清單' : '購物清單', go: () => { ui.list = c.list; location.hash = 'more-list'; render(); } }); });
   allPhrases().forEach((p) => { if (hit(p.zh, p.ja, p.ro, p.cat)) out.push({ t: p.zh, s: `常用語・${p.ja}`, go: () => (/_{2,}/.test(p.ja) ? showSheet(fillSheet(p)) : showPhrase(p.id)) }); });
@@ -133,7 +138,24 @@ function listen(lang) {
 }
 function openItem(id) { const it = S.st.events[id]; if (!it) return; ui.sheetId = id; ui.sheetCard = false; showSheet(itemSheet(it)); }
 const phraseIdx = () => 'luggage';
-function openCard(id) { const c = S.st.cards[id]; if (!c) return; ui.sheetId = id; ui.sheetCard = true; showSheet(cardSheet(c, phraseIdx())); }
+function openCard(id) { const c = S.st.cards[id]; if (!c) return; ui.sheetId = id; ui.sheetCard = true; showSheet(cardSheet(c, phraseIdx())); hydrate($('sheetBody')); }
+window.addEventListener('opencard', (e) => openCard(e.detail));
+// PIN pad for the 冒險手冊 (shown in the sheet)
+let pin = { mode: '', buf: '', first: '', then: null };
+const PIN_T = { unlock: '輸入 PIN', set: '設定新的 4 位數 PIN', confirm: '再輸入一次確認' };
+function askPin(mode, then = null) { pin = { mode, buf: '', first: '', then }; ui.sheetId = ''; drawPin(''); }
+function drawPin(msg) { showSheet(pinPad(PIN_T[pin.mode], msg, pin.buf.length)); }
+async function pinKey(k) {
+  if (k === 'del') pin.buf = pin.buf.slice(0, -1); else if (pin.buf.length < 4) pin.buf += k;
+  if (pin.buf.length < 4) return drawPin('');
+  const v = pin.buf; pin.buf = '';
+  if (pin.mode === 'unlock') { if (await tryPin(v)) { closeSheet(); const f = pin.then; pin.then = null; render(); if (f) f(); } else drawPin('PIN 不對，再試一次'); return; }
+  if (pin.mode === 'set') { pin.first = v; pin.mode = 'confirm'; drawPin(''); return; }
+  if (v === pin.first) { await setPin(v); closeSheet(); toast('PIN 設好了，15 分鐘後會自動上鎖'); } else { pin.mode = 'set'; drawPin('兩次不一樣，請重新設定'); }
+}
+const guarded = (fn) => (isLocked() ? askPin('unlock', fn) : fn());
+$('vClose').onclick = closeViewer; $('vPrev').onclick = () => viewerStep(-1); $('vNext').onclick = () => viewerStep(1); $('vDel').onclick = viewerDelete;
+$('viewer').addEventListener('close', () => closeViewer());
 function showStaff(c) { const to = c.toJa || `${c.toStation}駅`; showBig([{ t: to, cls: 'ja huge' }, { t: `${to}まで行きたいです`, cls: 'ja' }, { t: [c.line, c.trainNo].filter(Boolean).join(' '), cls: 'ja' }, { t: `我想去 ${c.toStation || ''}`, cls: 'zh' }], `${to}まで行きたいです`); }
 function showItem(e) { showBig([{ t: e.nameJa || e.title, cls: 'ja huge' }, { t: e.addressJa || '', cls: 'ja' }, { t: 'ここに行きたいです', cls: 'ja' }, { t: '我想去這裡', cls: 'zh' }], `ここに行きたいです。${e.nameJa || ''}`); }
 function showDriver(id) {
@@ -144,7 +166,7 @@ function showDriver(id) {
 // ---------- clicks ----------
 document.addEventListener('click', (e) => {
   const bl = e.target.closest('[data-golist]'); if (bl) { ui.list = 'pack'; ui.packMode = bl.dataset.golist; ui.packWho = 'all'; }
-  const t = e.target.closest('[data-pw],[data-pmode],[data-backreset],[data-tpl],[data-editck],[data-clerk],[data-buyexp],[data-qcat],[data-qmore],[data-qcur],[data-newcash],[data-cashe],[data-fav],[data-fillsheet],[data-fill],[data-acard],[data-convo],[data-editphrase],[data-newphrase],[data-mic],[data-retr],[data-savetr],[data-trall],[data-mapk],[data-locate],[data-mapgo],[data-pick],[data-pickcancel],[data-mapclose],[data-d],[data-go],[data-id],[data-item],[data-cs],[data-bal],[data-hcost],[data-staff],[data-pm],[data-copytext],[data-showitem],[data-edititem],[data-cost],[data-dup],[data-up],[data-down],[data-clr],[data-editday],[data-card],[data-newcard],[data-driver],[data-exp],[data-ef],[data-ls],[data-rm],[data-mapf],[data-talk],[data-say],[data-show],[data-copy],[data-quick],[data-member],[data-newmember],[data-edittrip],[data-font],[data-elder]');
+  const t = e.target.closest('[data-docf],[data-pinkey],[data-pinopen],[data-pinset],[data-pinoff],[data-pinlock],[data-pinforgot],[data-file],[data-meet],[data-meetshow],[data-pw],[data-pmode],[data-backreset],[data-tpl],[data-editck],[data-clerk],[data-buyexp],[data-qcat],[data-qmore],[data-qcur],[data-newcash],[data-cashe],[data-fav],[data-fillsheet],[data-fill],[data-acard],[data-convo],[data-editphrase],[data-newphrase],[data-mic],[data-retr],[data-savetr],[data-trall],[data-mapk],[data-locate],[data-mapgo],[data-pick],[data-pickcancel],[data-mapclose],[data-d],[data-go],[data-id],[data-item],[data-cs],[data-bal],[data-hcost],[data-staff],[data-pm],[data-copytext],[data-showitem],[data-edititem],[data-cost],[data-dup],[data-up],[data-down],[data-clr],[data-editday],[data-card],[data-newcard],[data-driver],[data-exp],[data-ef],[data-ls],[data-rm],[data-mapf],[data-talk],[data-say],[data-show],[data-copy],[data-quick],[data-member],[data-newmember],[data-edittrip],[data-font],[data-elder]');
   if (!t) return; const d = t.dataset; const ro = S.readOnly();
   if (d.d != null) { ui.cur = +d.d; ui.planMode = 'day'; if (view !== 'plan') location.hash = 'plan'; else { render(); scrollTo(0, 0); } return; }
   if (d.pm) { ui.planMode = d.pm; render(); return; }
@@ -156,6 +178,19 @@ document.addEventListener('click', (e) => {
   if (d.pick && !ro) { const [col, id] = d.pick.split(':'); const o = S.st[col]?.[id]; if (!o) return; closeSheet(); ui.pick = { col, id }; const di = S.dayIndex(o.date || o.checkIn); if (di >= 0) { ui.cur = di; ui.mapF = 'day'; } else ui.mapF = 'all'; if (view !== 'map') location.hash = 'map'; else { render(); scrollTo({ top: 0, behavior: 'smooth' }); } toast('點一下地圖設定位置'); return; }
   if (d.item) return openItem(d.item);
   if (d.cs) return openCard(d.cs);
+  if (d.docf) { ui.docF = d.docf; render(); return; }
+  if (d.pinkey) return pinKey(d.pinkey);
+  if (d.pinopen != null) return askPin('unlock');
+  if (d.pinset != null) return hasPin() ? guarded(() => askPin('set')) : askPin('set');
+  if (d.pinoff != null) return guarded(async () => { if (confirm('移除 PIN？之後打開冒險手冊不用再輸入。')) { await setPin(''); toast('已移除 PIN'); } });
+  if (d.pinlock != null) { lockNow(); render(); toast('已上鎖'); return; }
+  if (d.pinforgot != null) {
+    if (!confirm('忘記 PIN 只能「清除這支手機冒險手冊裡的所有檔案」並移除 PIN。文件名稱和內容不受影響，檔案要重新加入。確定嗎？')) return;
+    (async () => { for (const cid of Object.keys(S.loc.files || {})) await removeAllFiles(cid); await setPin(''); closeSheet(); toast('已清除檔案並移除 PIN'); })(); return;
+  }
+  if (d.file) { const [cid, fid] = d.file.split(':'); return guarded(() => openViewer(cid, fid)); }
+  if (d.meet && !ro) { const dd = S.days().find((x) => x.id === d.meet); if (dd) editMeet(dd); return; }
+  if (d.meetshow != null) { const mt = meetOf(S.days()[S.focusIndex()]); if (mt) showBig([{ t: mt.ja || mt.t, cls: 'ja huge' }, { t: 'ここへ行きたいです。道を教えてください。', cls: 'ja' }, { t: `我想去這裡（${mt.t}），請告訴我怎麼走`, cls: 'zh' }], `${mt.ja}へ行きたいです。道を教えてください。`); return; }
   if (d.staff) { const c = S.st.cards[d.staff]; if (c) { closeSheet(); showStaff(c); } return; }
   if (d.copytext) return copyText(d.copytext);
   if (d.showitem) { const it = S.st.events[d.showitem]; if (it) { closeSheet(); showItem(it); } return; }
@@ -215,6 +250,13 @@ document.addEventListener('click', (e) => {
   if (d.savetr != null) { const h = (S.loc.trHist || [])[+d.savetr]; if (h) editPhrase(h.dir === 'ja' ? { ja: h.t, zh: '' } : { zh: h.t, ja: '' }, SITUATIONS); }
 });
 document.addEventListener('change', (e) => {
+  const fc = e.target.dataset?.addfile;
+  if (fc) {
+    const fs = [...(e.target.files || [])]; e.target.value = ''; if (!fs.length) return;
+    toast('存進這支手機…');
+    addFiles(fc, fs).then((r) => toast(r.ok ? `加入了 ${r.ok} 個檔案${r.bad.length ? `；${r.bad[0]}` : ''}` : r.bad[0] || '沒有加入任何檔案'));
+    return;
+  }
   const id = e.target.dataset?.ck;
   if (id) { if (S.readOnly() && e.target.dataset.fld === 'reimbursed') return; S.put('checks', { ...S.st.checks[id], [e.target.dataset.fld || 'done']: e.target.checked }); return; }
   if (e.target.id === 'meSel') { S.setPrefs({ me: e.target.value }); toast('已設定'); }
@@ -271,7 +313,7 @@ function editTrip() {
 
 // ---------- backup buttons (rendered on the 存檔 page) ----------
 document.addEventListener('click', async (e) => {
-  if (e.target.id === 'backup') { const ok = await saveFile(`日本旅行備份-${ymd()}.json`, S.backupJson(), 'application/json'); if (ok) { S.markBackup(); render(); toast('存檔完成！請存到「檔案」或 iCloud'); } }
+  if (e.target.id === 'backup') { const ok = await saveFile(`日本旅行備份-${ymd()}.json`, await S.backupJson(), 'application/json'); if (ok) { S.markBackup(); render(); toast('存檔完成！請存到「檔案」或 iCloud'); } }
   if (e.target.id === 'csv') { if (!Object.keys(S.st.expenses).length) { toast('還沒有花費可以匯出'); return; } saveFile(`日本旅行花費-${ymd()}.csv`, csvText(), 'text/csv'); }
 
   if (e.target.id === 'forgetPass') { await S.forgetPass(); toast('這支手機已忘記密語'); }
@@ -288,7 +330,7 @@ document.addEventListener('click', async (e) => {
 });
 $('restoreFile').onchange = async (e) => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { S.restoreJson(await f.text()); toast('讀檔完成，已合併，同一筆不會重複'); } catch { toast('這不是旅行 App 的備份檔'); }
+  try { await S.restoreJson(await f.text()); toast('讀檔完成，已合併，同一筆不會重複'); } catch { toast('這不是旅行 App 的備份檔'); }
 };
 $('baseApply').onclick = () => { S.resetToBase(); $('baseNew').hidden = true; toast('已換成最新的共用行程'); };
 $('baseKeep').onclick = () => { $('baseNew').hidden = true; };

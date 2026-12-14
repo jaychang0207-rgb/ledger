@@ -4,6 +4,7 @@ import { arr, members, member, readOnly, base, secret, hasPass, days } from '../
 import { esc, fmt, md, dayLabel, addDays, ymd, mapDir, mapSearch, safeUrl, diffDays, parseDate } from '../util.js';
 import { icon } from '../sprites.js';
 import { SECS, SECRPG, SECICON, FARE, PAY } from '../forms.js';
+import { isDoc, docDetail, CKINDS, DTYPES, dtypeOf } from './docs.js';
 
 const cards = (sec) => arr('cards').filter((c) => c.sec === sec);
 const when = (d, t) => [d ? dayLabel(d) : '', t || ''].filter(Boolean).join(' ');
@@ -76,7 +77,7 @@ export function travelTodos() {
 
 // ---------- detail sheet ----------
 export function cardSheet(c, phraseIdx = -1) {
-  const ro = readOnly(); const rows = []; const acts = [];
+  const ro = readOnly(); const rows = []; const acts = []; let files = '';
   const row = (k, v, raw) => { if (v !== '' && v != null && v !== false) rows.push(`<dt>${k}</dt><dd>${raw ? v : esc(v)}</dd>`); };
   const sec = (k) => rows.push(`<dt>${k}</dt><dd>${lockNote(c[{ 訂位代號: 'bookingRef', 訂單編號: 'bookingRef', 預約編號: 'bookingRef' }[k] || k])}</dd>`);
   const copyRef = () => { if (c.bookingRef) acts.push(`<button class="btn sm" type="button" data-copytext="${esc(c.bookingRef)}">複製${c.sec === 'flight' ? '訂位代號' : '編號'}</button>`); };
@@ -135,13 +136,19 @@ export function cardSheet(c, phraseIdx = -1) {
     if (phraseIdx && phraseIdx !== -1) acts.push(`<button class="btn sm" type="button" data-show="${phraseIdx}">寄放行李（日文）</button>`);
     if (!ro) acts.push(`<button class="btn sm" type="button" data-pick="cards:${esc(c.id)}">${c.lat !== undefined && c.lat !== '' ? '改地圖位置' : '在地圖上設定位置'}</button>`);
     if (c.cost && !ro) acts.push(`<button class="btn sm" type="button" data-hcost="${esc(c.id)}">轉成記帳</button>`);
+  } else if (isDoc(c)) {
+    const x = docDetail(c); rows.push(...x.rows); acts.push(...x.acts); files = x.files;
+  } else if (c.sec === 'contact') {
+    row('種類', CKINDS[c.kind] || ''); if (c.tel) row('電話', tel(c.tel), 1); if (c.tel2) row('第二支電話', tel(c.tel2), 1); row('服務時間', c.hours);
+    if (c.bookingRef) { row('保單／編號', c.bookingRef); copyRef(); }
   } else {
     rows.push(`<dt>內容</dt><dd class="pre">${lockNote(c.lines)}</dd>`);
   }
   if (c.note) row('備註', c.note);
   if (safeUrl(c.link)) acts.push(`<a class="btn sm" href="${esc(c.link)}" target="_blank" rel="noopener">開啟連結</a>`);
-  return `<div class="sh-head">${icon(SECICON[c.sec] || 'mark', 'ic-lg')}<div><span class="tag">${esc(SECS[c.sec] || '')}</span><h3>${esc(c.title)}</h3></div></div>
-  <dl class="kvs">${rows.join('')}</dl>${acts.length ? `<div class="row">${acts.join('')}</div>` : ''}
+  const dt = isDoc(c) ? DTYPES[dtypeOf(c)] : null;
+  return `<div class="sh-head">${icon(dt ? dt[1] : SECICON[c.sec] || 'mark', 'ic-lg')}<div><span class="tag">${esc(dt ? dt[0] : SECS[c.sec] || '')}</span><h3>${esc(c.title)}</h3></div></div>
+  <dl class="kvs">${rows.join('')}</dl>${files}${acts.length ? `<div class="row">${acts.join('')}</div>` : ''}
   <div class="acts">${ro ? '' : `<button class="btn" type="button" data-card="${esc(c.id)}">編輯</button>`}<button class="btn pri" type="button" data-sheetclose>關閉</button></div>`;
 }
 

@@ -47,6 +47,8 @@ const B = [
   ['pharmacy', '緊急', '附近有藥局嗎？', '近くに薬局はありますか？', 'chikaku ni yakkyoku wa arimasu ka'],
   ['lostItem', '緊急', '我的東西不見了', '落とし物をしました', 'otoshimono o shimashita'],
   ['police', '緊急', '請叫警察', '警察を呼んでください', 'keisatsu o yonde kudasai'],
+  ['separated', '緊急', '我和家人走散了', '家族とはぐれました', 'kazoku to hagure mashita'],
+  ['phone', '緊急', '可以借我打個電話嗎？', '電話を貸していただけますか？', 'denwa o kashite itadakemasu ka'],
 ];
 export const BUILTIN = B.map(([id, cat, zh, ja, ro, slot]) => ({ id, cat, zh, ja, ro, slot }));
 export const SITUATIONS = ['餐廳', '過敏', '購物', '交通', '問路', '飯店', '緊急'];
